@@ -259,6 +259,7 @@ class ScoringEntry(models.Model):
     team = models.ForeignKey(Team, null=True, blank=True, on_delete=models.CASCADE)
     score = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
     rank = models.IntegerField(null=True, blank=True)
+    present = models.BooleanField(default=True)
     entry_number = models.PositiveIntegerField()
     ongoing = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)

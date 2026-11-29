@@ -12596,6 +12596,9 @@
                         "minimum": -2147483648,
                         "nullable": true
                     },
+                    "present": {
+                        "type": "boolean"
+                    },
                     "ongoing": {
                         "type": "boolean"
                     },
@@ -12875,6 +12878,9 @@
                         "maximum": 2147483647,
                         "minimum": -2147483648,
                         "nullable": true
+                    },
+                    "present": {
+                        "type": "boolean"
                     },
                     "entry_number": {
                         "type": "integer",
@@ -13578,6 +13584,9 @@
                         "maximum": 2147483647,
                         "minimum": -2147483648,
                         "nullable": true
+                    },
+                    "present": {
+                        "type": "boolean"
                     },
                     "ongoing": {
                         "type": "boolean"
