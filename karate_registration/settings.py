@@ -138,7 +138,11 @@ REST_FRAMEWORK = {
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ],
     'DEFAULT_PAGINATION_CLASS': 'core.pagination.StandardResultsSetPagination',
-    'PAGE_SIZE': 10
+    'PAGE_SIZE': 10,
+    "DEFAULT_THROTTLE_RATES": {
+        "password_change": "5/hour",
+    },
+
 }
 
 SPECTACULAR_SETTINGS = {

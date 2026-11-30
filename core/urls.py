@@ -18,6 +18,7 @@ urlpatterns = [
     path("search/", views.GlobalSearchView.as_view(), name="global-search"),
     path("auth/token/", views.CustomTokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("auth/token/refresh/", views.CustomTokenRefreshView.as_view(), name="token_refresh"),
+    path("auth/change-password/", views.change_password, name="change_password"),
     path('sign_up/generate_token/', views.sign_up_token, name="generate-token"),
     path('sign_up/get_token_username/', views.get_token_username, name="token-username"),
     path('sign_up/get_token_by_username/', views.get_token_by_username, name="username-token"),

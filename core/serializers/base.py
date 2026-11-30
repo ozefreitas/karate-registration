@@ -2,6 +2,8 @@ from rest_framework import serializers
 from core.models import User, SignupToken, RequestedAcount, RequestPasswordReset, Notification, MonthlyPaymentPlan, MemberValidationRequest, FeedbackData
 from events.serializers import CompactEventsSerializer
 from registration.serializers.base import CompactPersonSerializer
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 
 class CompactUserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -167,6 +169,34 @@ class PasswordResetConfirmResponseSerializer(serializers.Serializer):
 
 class PasswordRecoveryURLSerializer(serializers.Serializer):
     url = serializers.CharField()
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    old_password = serializers.CharField(write_only=True)
+    new_password = serializers.CharField(write_only=True)
+    new_password2 = serializers.CharField(write_only=True)
+
+    def validate(self, attrs):
+        user = self.context["request"].user
+
+        if not user.check_password(attrs["old_password"]):
+            raise serializers.ValidationError(
+                {"old_password": "A palavra-passe atual está incorreta."}
+            )
+        if attrs["new_password"] != attrs["new_password2"]:
+            raise serializers.ValidationError(
+                {"new_password2": "As palavras-passe não coincidem!"}
+            )
+        if attrs["old_password"] == attrs["new_password"]:
+            raise serializers.ValidationError(
+                {"new_password": "A nova palavra-passe tem de ser diferente da atual."}
+            )
+        try:
+            validate_password(attrs["new_password"], user)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError({"new_password": list(error.messages)})
+
+        return attrs
 
 
 class ProfileSerializer(serializers.ModelSerializer):

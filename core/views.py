@@ -19,13 +19,14 @@ from registration.models import Person
 from .models import Notification, MonthlyPaymentPlan, MemberValidationRequest
 from core.serializers import base as BaseSerializers
 from core.serializers.categories import CategorySerializer, CreateCategorySerializer, CompactCategorySerializer
-from core.serializers.users import UsersSerializer, UserDetailSerializer, UsersResponseSerializer
+from core.serializers.users import UsersSerializer, UserDetailSerializer
+from .throttles import PasswordChangeThrottle
 
 from rest_framework.generics import GenericAPIView
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework.exceptions import ValidationError
 from rest_framework.views import APIView
-from rest_framework.decorators import action, permission_classes, api_view
+from rest_framework.decorators import action, permission_classes, api_view, throttle_classes
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework.response import Response
 from rest_framework import viewsets, filters, status, views, serializers
@@ -795,3 +796,36 @@ class CustomTokenRefreshView(TokenRefreshView):
                 **_refresh_token_cookie_options(),
             )
         return response
+
+
+@extend_schema(
+    request=BaseSerializers.ChangePasswordSerializer,
+    responses={200: BaseSerializers.JWTAccessSerializer, 400: None},
+    description="Changes the password of the logged-in user. Invalidates all other sessions and returns a fresh access token.",
+)
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+@throttle_classes([PasswordChangeThrottle])
+def change_password(request):
+    serializer = BaseSerializers.ChangePasswordSerializer(
+        data=request.data, context={"request": request}
+    )
+    serializer.is_valid(raise_exception=True)
+
+    user = request.user
+    with transaction.atomic():
+        user.set_password(serializer.validated_data["new_password"])
+        user.save(update_fields=["password"])
+        # Kill every existing refresh token (other devices/sessions)
+        for outstanding in OutstandingToken.objects.filter(user=user):
+            BlacklistedToken.objects.get_or_create(token=outstanding)
+
+    # Issue a new session for the current device so the user isn't logged out
+    refresh = RefreshToken.for_user(user)
+    response = Response({"access": str(refresh.access_token)}, status=status.HTTP_200_OK)
+    response.set_cookie(
+        key="refresh_token",
+        value=str(refresh),
+        **_refresh_token_cookie_options(),
+    )
+    return response
