@@ -5,6 +5,7 @@ from .models import (
     ScoringEntry,
     ScoringRound,
 )
+from django.db import transaction
 import draw.serializers as serializers
 from core.views import MultipleSerializersMixIn
 from core.models import Category
@@ -16,7 +17,13 @@ from registration.models import Person, Classification, Team
 from .filters import BracketsFilters, MatchesFilters, ScoringEntriesFilters
 from events.models import EventDorsal, DisciplineTeam, DisciplineMember
 from django.db.models import Max
-from .utils.draw_utils import seed_registrations_by_club
+from .utils.draw_utils import (
+    DEFAULT_MAX_GROUP_SIZE,
+    DEFAULT_MIN_GROUP_SIZE,
+    compute_group_sizes,
+    populate_group_bracket,
+    seed_registrations_by_club,
+)
 
 from django.http import HttpResponse
 import io
@@ -97,8 +104,114 @@ class BracketViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
         serializer = serializers.ReGenBracketDrawSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        finals_size = serializer.validated_data["finalsSize"]
+        finals_size = serializer.validated_data.get("finalsSize", "")
         split_clubs = serializer.validated_data["splitClubs"]
+
+        if bracket_draw_type == "Liga":
+            if discipline.is_team:
+                return Response(
+                    {"message": "Os sorteios por grupos não estão disponíveis para Equipas."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            try:
+                min_size = int(
+                    serializer.validated_data.get("minMembersPerGroup")
+                    or DEFAULT_MIN_GROUP_SIZE
+                )
+                max_size = int(
+                    serializer.validated_data.get("maxMembersPerGroup")
+                    or DEFAULT_MAX_GROUP_SIZE
+                )
+                if min_size < 1 or max_size < min_size:
+                    raise ValueError(
+                        "O tamanho mínimo e máximo dos grupos é inválido."
+                    )
+                removed_ids = set(serializer.validated_data.get("removed_ids", []))
+                added_ids = set(serializer.validated_data.get("added_ids", []))
+
+                registrations = list(
+                    DisciplineMember.objects.filter(
+                        category=category,
+                        discipline=discipline,
+                    )
+                    .select_related("person__club")
+                    .order_by("id")
+                )
+                registrations = [
+                    registration
+                    for registration in registrations
+                    if str(registration.person_id) not in removed_ids
+                ]
+                included_person_ids = {
+                    str(registration.person_id) for registration in registrations
+                }
+                if added_ids:
+                    additional_registrations = (
+                        DisciplineMember.objects.filter(
+                            discipline=discipline,
+                            person_id__in=added_ids,
+                        )
+                        .select_related("person__club")
+                        .order_by("id")
+                    )
+                    for registration in additional_registrations:
+                        person_id = str(registration.person_id)
+                        if (
+                            person_id not in removed_ids
+                            and person_id not in included_person_ids
+                        ):
+                            registrations.append(registration)
+                            included_person_ids.add(person_id)
+
+                group_sizes = compute_group_sizes(
+                    len(registrations),
+                    min_size,
+                    max_size,
+                )
+            except (TypeError, ValueError) as error:
+                return Response(
+                    {"message": str(error)},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            if not group_sizes:
+                return Response(
+                    {
+                        "message": (
+                            "Este Escalão não tem inscrições suficientes para "
+                            "proceder a um sorteio por grupos."
+                        )
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            bracket_name = f"{discipline.name} {category.name} {category.gender}"
+            if category.min_weight is not None:
+                bracket_name += f" +{category.min_weight}kg"
+            elif category.max_weight is not None:
+                bracket_name += f" -{category.max_weight}kg"
+
+            with transaction.atomic():
+                bracket.delete()
+                new_bracket = Bracket.objects.create(
+                    name=bracket_name,
+                    category=category,
+                    discipline=discipline,
+                    event=event,
+                    draw_type=bracket_draw_type,
+                )
+                populate_group_bracket(
+                    new_bracket,
+                    registrations,
+                    group_sizes,
+                    split_clubs,
+                )
+
+            return Response(
+                {"message": "Sorteio regenerado com sucesso."},
+                status=status.HTTP_200_OK,
+            )
 
         will_go_to_scoring = False
         if bracket_draw_type == "Misto" and finals_size:
