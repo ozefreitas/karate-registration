@@ -4823,6 +4823,48 @@
                         "description": ""
                     }
                 }
+            },
+            "patch": {
+                "operationId": "me_partial_update",
+                "tags": [
+                    "me"
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedUserDetail"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedUserDetail"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedUserDetail"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
             }
         },
         "/member_validation/": {
@@ -12688,6 +12730,60 @@
                     }
                 }
             },
+            "PatchedUserDetail": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "username": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "readOnly": true
+                    },
+                    "role": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "tier": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "first_name": {
+                        "type": "string"
+                    },
+                    "last_name": {
+                        "type": "string"
+                    },
+                    "profile_image": {
+                        "type": "string",
+                        "format": "uri"
+                    },
+                    "contact": {
+                        "type": "integer"
+                    },
+                    "bio": {
+                        "type": "string"
+                    },
+                    "email_contact": {
+                        "type": "string",
+                        "format": "email",
+                        "nullable": true
+                    },
+                    "cellphone_number": {
+                        "type": "integer"
+                    },
+                    "address": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
+            },
             "PaymentObjectEnum": {
                 "enum": [
                     "none",
@@ -13738,20 +13834,53 @@
                 "type": "object",
                 "properties": {
                     "id": {
-                        "type": "integer"
+                        "type": "integer",
+                        "readOnly": true
                     },
                     "username": {
-                        "type": "string"
+                        "type": "string",
+                        "readOnly": true
                     },
                     "email": {
                         "type": "string",
-                        "format": "email"
+                        "format": "email",
+                        "readOnly": true
                     },
                     "role": {
-                        "type": "string"
+                        "type": "string",
+                        "readOnly": true
                     },
                     "tier": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "first_name": {
                         "type": "string"
+                    },
+                    "last_name": {
+                        "type": "string"
+                    },
+                    "profile_image": {
+                        "type": "string",
+                        "format": "uri"
+                    },
+                    "contact": {
+                        "type": "integer"
+                    },
+                    "bio": {
+                        "type": "string"
+                    },
+                    "email_contact": {
+                        "type": "string",
+                        "format": "email",
+                        "nullable": true
+                    },
+                    "cellphone_number": {
+                        "type": "integer"
+                    },
+                    "address": {
+                        "type": "string",
+                        "nullable": true
                     }
                 },
                 "required": [
