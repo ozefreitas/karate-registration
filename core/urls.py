@@ -3,12 +3,11 @@ from django.urls import path
 from . import views
 
 from rest_framework import routers
-from rest_framework_simplejwt.views import TokenRefreshView
 
 
 router = routers.DefaultRouter()
 router.register(r'categories', views.CategoriesViewSet, basename='categories')
-router.register(r'request_acount', views.RequestedAcountViewSet, basename='request-acount')
+# router.register(r'request_acount', views.RequestedAcountViewSet, basename='request-acount')
 router.register(r'notifications', views.NotificationViewSet, basename='notifications')
 router.register(r'monthly_payment_plans', views.MonthlyPaymentPlanViewSet, basename='monthly-payment-plans')
 router.register(r'member_validation', views.MemberValidationRequestViewSet, basename='member-validation-requests')
@@ -16,8 +15,10 @@ router.register(r'feedback', views.FeedbackViewSet, basename='feedbacks')
 
 urlpatterns = [
     path('', include(router.urls)),
+    path("search/", views.GlobalSearchView.as_view(), name="global-search"),
     path("auth/token/", views.CustomTokenObtainPairView.as_view(), name="token_obtain_pair"),
-    path("auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    path("auth/token/refresh/", views.CustomTokenRefreshView.as_view(), name="token_refresh"),
+    path("auth/change-password/", views.change_password, name="change_password"),
     path('sign_up/generate_token/', views.sign_up_token, name="generate-token"),
     path('sign_up/get_token_username/', views.get_token_username, name="token-username"),
     path('sign_up/get_token_by_username/', views.get_token_by_username, name="username-token"),
@@ -31,7 +32,6 @@ urlpatterns = [
         name="password_reset_confirm"
     ),
     path('current_season/', views.CurrentSeasonView.as_view(), name="current-season"),
-    path('login/', views.CustomAuthToken.as_view(), name="user-login"),
     path('me/', views.UserDetailView.as_view(), name="user-detail"),
     path('logout/', views.LogoutView.as_view(), name="user-logout"),
     path('users/', views.UsersView.as_view(), name="users"),

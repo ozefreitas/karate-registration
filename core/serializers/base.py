@@ -2,6 +2,8 @@ from rest_framework import serializers
 from core.models import User, SignupToken, RequestedAcount, RequestPasswordReset, Notification, MonthlyPaymentPlan, MemberValidationRequest, FeedbackData
 from events.serializers import CompactEventsSerializer
 from registration.serializers.base import CompactPersonSerializer
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 
 class CompactUserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -88,9 +90,17 @@ class LogoutResponseSerializer(serializers.Serializer):
     detail = serializers.CharField()
 
 
-class AuthLoginSerializer(serializers.Serializer):
+class JWTLoginSerializer(serializers.Serializer):
     username = serializers.CharField()
     password = serializers.CharField()
+
+
+class JWTRefreshSerializer(serializers.Serializer):
+    refresh = serializers.CharField(required=False, write_only=True)
+
+
+class JWTAccessSerializer(serializers.Serializer):
+    access = serializers.CharField(read_only=True)
 
 
 class UsernameSerializer(serializers.Serializer):
@@ -150,6 +160,43 @@ class RequestPasswordResetResponseSerializer(serializers.Serializer):
 
 class PasswordSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True)
+    password2 = serializers.CharField(write_only=True)
+
+
+class PasswordResetConfirmResponseSerializer(serializers.Serializer):
+    success = serializers.BooleanField()
+
+
+class PasswordRecoveryURLSerializer(serializers.Serializer):
+    url = serializers.CharField()
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    old_password = serializers.CharField(write_only=True)
+    new_password = serializers.CharField(write_only=True)
+    new_password2 = serializers.CharField(write_only=True)
+
+    def validate(self, attrs):
+        user = self.context["request"].user
+
+        if not user.check_password(attrs["old_password"]):
+            raise serializers.ValidationError(
+                {"old_password": "A palavra-passe atual está incorreta."}
+            )
+        if attrs["new_password"] != attrs["new_password2"]:
+            raise serializers.ValidationError(
+                {"new_password2": "As palavras-passe não coincidem!"}
+            )
+        if attrs["old_password"] == attrs["new_password"]:
+            raise serializers.ValidationError(
+                {"new_password": "A nova palavra-passe tem de ser diferente da atual."}
+            )
+        try:
+            validate_password(attrs["new_password"], user)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError({"new_password": list(error.messages)})
+
+        return attrs
 
 
 class ProfileSerializer(serializers.ModelSerializer):
@@ -178,9 +225,33 @@ class CurrentSeasonSerializer(serializers.Serializer):
     season = serializers.CharField()
 
 class CreateNotificationsSerializer(serializers.ModelSerializer):
+
+    REGISTRATION_TYPES = {
+        Notification.TYPE.REGISTRATIONS_CLOSING,
+        Notification.TYPE.REGISTRATIONS_CLOSE,
+        Notification.TYPE.OPEN_REGISTRATIONS,
+        Notification.TYPE.DRAW_AVAILABLE,
+        Notification.TYPE.DRAW_PATCHED,
+        Notification.TYPE.CLASSIFICATIONS_AVAILABLE,
+        Notification.TYPE.RATE_EVENT,
+    }
+        
     class Meta:
         model = Notification
         exclude = ["request_acount"]
+    
+    def validate(self, attrs):
+        notification_type = attrs.get("type")
+
+        if (
+            notification_type in self.REGISTRATION_TYPES
+            and not attrs.get("target_event")
+        ):
+            raise serializers.ValidationError({
+                "target_event": "An event must be provided for registration-related notifications."
+            })
+
+        return attrs
 
 
 class AllUsersNotificationsSerializer(serializers.ModelSerializer):
@@ -199,3 +270,17 @@ class CreateFeedbackSerializer(serializers.ModelSerializer):
     class Meta:
         model = FeedbackData
         exclude = ["id", "created_at", "club_user"]
+
+
+class SearchResultSerializer(serializers.Serializer):
+    type = serializers.CharField()
+    id = serializers.CharField()
+    title = serializers.CharField()
+    # subtitle = serializers.CharField(required=False, allow_blank=True)
+    # url = serializers.CharField()
+    rank = serializers.FloatField()
+ 
+ 
+class SearchResponseSerializer(serializers.Serializer):
+    results = SearchResultSerializer(many=True)
+ 

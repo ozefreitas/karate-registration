@@ -1,33 +1,48 @@
 from django.utils import timezone
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.contrib.auth.tokens import default_token_generator
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes
+from django.conf import settings
 from django.db.models import Q
 from django_filters.rest_framework import DjangoFilterBackend
 from django.shortcuts import get_object_or_404
+from django.contrib.postgres.search import SearchQuery, SearchRank
 
 from .filters import NotificationsFilters, CategoriesFilters
 from core.permissions import IsAuthenticatedOrReadOnly, IsUnauthenticatedForPost, IsNationalForPostDelete, IsAdminRoleorHigher, IsPayingUserorAdminForGet, CanFilterByUserPermission, MemberValidationRequestPermissions
-from .models import Category, SignupToken, RequestedAcount, User, RequestPasswordReset, MemberValidationRequest, Notification, FeedbackData
-from clubs.models import Club
+from .models import Category, SignupToken, RequestedAcount, User, Profile, RequestPasswordReset, MemberValidationRequest, Notification, FeedbackData
+from events.models import Event
+from registration.models import Person
 from .models import Notification, MonthlyPaymentPlan, MemberValidationRequest
 from core.serializers import base as BaseSerializers
 from core.serializers.categories import CategorySerializer, CreateCategorySerializer, CompactCategorySerializer
-from core.serializers.users import UsersSerializer, UserDetailSerializer, UsersResponseSerializer
+from core.serializers.users import UsersSerializer, UserDetailSerializer
+from .throttles import PasswordChangeThrottle
 
-from rest_framework.authtoken.models import Token
 from rest_framework.generics import GenericAPIView
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework.exceptions import ValidationError
-from rest_framework.authtoken.views import ObtainAuthToken
-from rest_framework.decorators import action, permission_classes, api_view
+from rest_framework.views import APIView
+from rest_framework.decorators import action, permission_classes, api_view, throttle_classes
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework.response import Response
 from rest_framework import viewsets, filters, status, views, serializers
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework_simplejwt.views import TokenRefreshView
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.token_blacklist.models import (
+    BlacklistedToken,
+    OutstandingToken,
+)
 from rest_framework.exceptions import PermissionDenied
+
+from drf_spectacular.utils import extend_schema, OpenApiParameter
+from drf_spectacular.types import OpenApiTypes
 
 # Create your views here.
 
@@ -36,6 +51,70 @@ class MultipleSerializersMixIn:
 
     def get_serializer_class(self):
         return self.serializer_classes.get(self.action, self.serializer_class)
+
+
+class GlobalSearchView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        operation_id="global_search",
+        parameters=[
+            OpenApiParameter(
+                name="q",
+                type=OpenApiTypes.STR,
+                location=OpenApiParameter.QUERY,
+                required=True,
+                description="Search query (min 2 characters)",
+            )
+        ],
+        responses=BaseSerializers.SearchResponseSerializer,
+        description="Search across the user's accessible records (people, etc). "
+                     "Results are scoped to the requesting user's club/ownership.",
+    )
+    def get(self, request):
+        query = request.query_params.get("q", "").strip()
+        if not query:
+            return Response({"results": []})
+
+        user = request.user
+        search_query = SearchQuery(query, search_type="plain", config="portuguese")
+        results = []
+
+        def person_owner_filter(u):
+            return Q(club=u)
+
+        def event_owner_filter(u):
+            # Own events, plus events created by their parent main_admin (if they have one)
+            q = Q(created_by=u)
+            if u.parent_id:
+                q |= Q(created_by=u.parent)
+            return q
+
+        model_configs = [
+            (Person, "person", lambda o: f"{o.first_name} {o.last_name}", person_owner_filter),
+            (Event,  "event",  lambda o: o.name, event_owner_filter),
+        ]
+
+        for model, type_name, title_fn, owner_filter in model_configs:
+            qs = (
+                model.objects
+                .filter(owner_filter(user))
+                .annotate(rank=SearchRank("search_vector", search_query))
+                .filter(search_vector=search_query)
+                .order_by("-rank")[:10]
+            )
+            for obj in qs:
+                results.append({
+                    "type": type_name,
+                    "id": str(obj.pk),
+                    "title": title_fn(obj),
+                    "rank": obj.rank,
+                })
+
+        results.sort(key=lambda r: r["rank"], reverse=True)
+        serializer = BaseSerializers.SearchResponseSerializer({"results": results[:20]})
+        return Response(serializer.data)
+
 
 
 class NotificationViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
@@ -153,50 +232,50 @@ class CategoriesViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
             )
 
 
-class RequestedAcountViewSet(viewsets.ModelViewSet):
-    queryset=RequestedAcount.objects.all()
-    serializer_class=BaseSerializers.RequestedAcountSerializer
-    permission_classes = [IsUnauthenticatedForPost]
+# class RequestedAcountViewSet(viewsets.ModelViewSet):
+#     queryset=RequestedAcount.objects.all()
+#     serializer_class=BaseSerializers.RequestedAcountSerializer
+#     permission_classes = [IsUnauthenticatedForPost]
 
-    def perform_create(self, serializer):
-        username = serializer.validated_data.get('username')
+#     def perform_create(self, serializer):
+#         username = serializer.validated_data.get('username')
 
-        try:
-            club_name = Club.objects.get(name=username)
-        except Club.DoesNotExist:
-            raise serializers.ValidationError(f"No Club found with '{username}' username")
+#         try:
+#             club_name = Club.objects.get(name=username)
+#         except Club.DoesNotExist:
+#             raise serializers.ValidationError(f"No Club found with '{username}' username")
 
-        if club_name.is_registered:
-            raise serializers.ValidationError(f"Club '{username}' is already registered.")
+#         if club_name.is_registered:
+#             raise serializers.ValidationError(f"Club '{username}' is already registered.")
 
-        # Mark as registered
-        club_name.is_registered = True
-        club_name.save()
-        if club_name.is_admin:
-            serializer.save()
-        else:
-            admin_user = User.objects.get(role="main_admin")
-            Notification.objects.create(name=admin_user, 
-                                        notification=f'Um pedido de criação de conta com o username {username} foi inciado. Dirija-se para a área de Definições na aba "Gestor de Contas".',
-                                        type="request", 
-                                        request_acount=username)
+#         # Mark as registered
+#         club_name.is_registered = True
+#         club_name.save()
+#         if club_name.is_admin:
+#             serializer.save()
+#         else:
+#             admin_user = User.objects.get(role="main_admin")
+#             Notification.objects.create(name=admin_user, 
+#                                         notification=f'Um pedido de criação de conta com o username {username} foi inciado. Dirija-se para a área de Definições na aba "Gestor de Contas".',
+#                                         type="request", 
+#                                         request_acount=username)
 
-            # Save the RequestedAcount instance normally
-            serializer.save()
+#             # Save the RequestedAcount instance normally
+#             serializer.save()
 
-    def perform_destroy(self, instance):
-        with transaction.atomic():
-            club_name = Club.objects.filter(name=instance.username).first()
-            if club_name:
-                club_name.is_registered = False
-                club_name.save()
+#     def perform_destroy(self, instance):
+#         with transaction.atomic():
+#             club_name = Club.objects.filter(name=instance.username).first()
+#             if club_name:
+#                 club_name.is_registered = False
+#                 club_name.save()
 
-            Notification.objects.filter(
-                type="request",
-                request_acount=instance.username 
-            ).delete()
+#             Notification.objects.filter(
+#                 type="request",
+#                 request_acount=instance.username 
+#             ).delete()
 
-            instance.delete()
+#             instance.delete()
 
 
 class MemberValidationRequestViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
@@ -420,31 +499,24 @@ class CurrentSeasonView(GenericAPIView):
 class UserDetailView(GenericAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = UserDetailSerializer
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get(self, request):
-        user = request.user
-        data = {
-            "id": user.id,
-            "username": user.username,
-            "email": user.email,
-            "role": user.role,
-            "tier": user.tier,
-        }
-        serializer = self.get_serializer(data)
+        Profile.objects.get_or_create(club=request.user)
+        serializer = self.get_serializer(request.user)
         return Response(serializer.data, status=status.HTTP_200_OK)
-    
 
-class CustomAuthToken(ObtainAuthToken):
-    serializer_class = BaseSerializers.AuthLoginSerializer
-
-    def post(self, request, *args, **kwargs):
-        serializer = self.serializer_class(data=request.data)
+    @extend_schema(request=UserDetailSerializer, responses=UserDetailSerializer)
+    def patch(self, request):
+        Profile.objects.get_or_create(club=request.user)
+        serializer = self.get_serializer(
+            request.user,
+            data=request.data,
+            partial=True,
+        )
         serializer.is_valid(raise_exception=True)
-        username = serializer.validated_data['username']
-        user = User.objects.get(username=username)
-        Token.objects.filter(user=user).delete()
-        token = Token.objects.create(user=user)
-        return Response(BaseSerializers.TokenSerializer({'token': token.key}).data)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_200_OK)
     
 
 class LogoutView(GenericAPIView):
@@ -454,34 +526,38 @@ class LogoutView(GenericAPIView):
     @extend_schema(
         request=None,
         responses=BaseSerializers.LogoutResponseSerializer,
-        description="Logs out the authenticated user by deleting their auth token."
+        description="Revokes the current JWT refresh token."
     )
     def post(self, request):
-        request.user.auth_token.delete()
+        refresh_token = request.COOKIES.get("refresh_token")
+        if refresh_token:
+            try:
+                RefreshToken(refresh_token).blacklist()
+            except TokenError:
+                pass
+
         serializer = self.get_serializer({"detail": "Logged out"})
-        return Response(serializer.data)
+        response = Response(serializer.data)
+        cookie_options = _refresh_token_cookie_options()
+        cookie_options["max_age"] = 0
+        response.set_cookie("refresh_token", "", **cookie_options)
+        return response
 
 
 class RegisterView(views.APIView):
-    @extend_schema(
-        request=BaseSerializers.RegisterUserSerializer,
-        responses={201: None, 400: None},
-        description="Register a new user with username, email and password."
-    )
-    def post(self, request):
-        serializer = BaseSerializers.RegisterUserSerializer(data=request.data)
-        if serializer.is_valid(raise_exception=True):
-            club_obj = Club.objects.get(name=serializer.validated_data.get('username'))
-            if club_obj.is_admin:
-                RequestedAcount.objects.filter(username=serializer.validated_data.get('username')).delete()
-                serializer.save()
-                return Response({'message': 'User created successfully'}, status=status.HTTP_201_CREATED)
-            else:
-                RequestedAcount.objects.filter(username=serializer.validated_data.get('username')).delete()
-                Notification.objects.filter(type="request", request_acount=serializer.validated_data.get('username')).delete()
-                serializer.save()
-                return Response({'message': 'User created successfully'}, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    def create_child_view(request):
+        parent = request.user
+        if parent.role not in (User.Role.MAINADMIN, User.Role.SUBEDCLUB):
+            raise PermissionDenied
+
+        username = request.data["username"] 
+        role = User.Role.TECHNICIAN if parent.role == User.Role.MAINADMIN else User.Role.PERSON
+
+        child = User.objects.create_child(parent=parent, username=username, role=role)
+
+        # send invite/activation email so the child sets their own password
+        # send_activation_email(child)
+        return Response({"id": child.id, "username": child.username})
 
 
 @extend_schema(
@@ -559,7 +635,7 @@ class RequestPasswordResetView(GenericAPIView):
         admin_user = User.objects.get(role="main_admin")
         Notification.objects.create(
             club_user=admin_user,
-            notification=(f"Password reset request from {user.username} was initiated."),
+            notification=(f"Pedido de reposição de palavra-passe por {user.username} foi iniciado."),
             type="reset",
             request_acount=user.username
         )
@@ -572,7 +648,10 @@ class RequestPasswordResetView(GenericAPIView):
 
 @extend_schema(
         request=BaseSerializers.UsernameSerializer,
-        responses={201: None, 400: None},
+        responses={
+            200: BaseSerializers.PasswordRecoveryURLSerializer,
+            400: None,
+        },
         description="Generate a unique url for password recovery by providing the id of the account."
     )
 @api_view(['POST'])
@@ -596,9 +675,14 @@ def generate_password_recovery_url(request):
 
 
 class PasswordResetConfirmAPI(views.APIView):
+    permission_classes = [AllowAny]
+
     @extend_schema(
         request=BaseSerializers.PasswordSerializer,
-        responses={201: None, 400: None},
+        responses={
+            200: BaseSerializers.PasswordResetConfirmResponseSerializer,
+            400: None,
+        },
         description="View that confirms the uidb64 and token from the requesting user, and checks if a password is provided in the payload."
     )
     def post(self, request, uidb64, token):
@@ -621,8 +705,20 @@ class PasswordResetConfirmAPI(views.APIView):
         if new_password != new_password2:
             return Response({"error": "As palavras-passe não coincidem!"}, status=status.HTTP_400_BAD_REQUEST)
 
-        user.set_password(new_password)
-        user.save()
+        try:
+            validate_password(new_password, user)
+        except DjangoValidationError as error:
+            return Response(
+                {"error": " ".join(error.messages)},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        with transaction.atomic():
+            user.set_password(new_password)
+            user.save(update_fields=["password"])
+            for outstanding_token in OutstandingToken.objects.filter(user=user):
+                BlacklistedToken.objects.get_or_create(token=outstanding_token)
+
         Notification.objects.filter(type="reset", request_acount=user.username).delete()
         RequestPasswordReset.objects.filter(club_user=user).delete()
         return Response({"success": True})
@@ -656,21 +752,86 @@ class FeedbackViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
 # JWT Authentication
 #############
 
+def _refresh_token_cookie_options():
+    return {
+        "httponly": True,
+        "secure": not settings.DEBUG,
+        "samesite": "Lax" if settings.DEBUG else "None",
+        "max_age": 7 * 24 * 60 * 60,
+    }
+
+
+@extend_schema(
+    request=BaseSerializers.JWTLoginSerializer,
+    responses=BaseSerializers.JWTAccessSerializer,
+)
 class CustomTokenObtainPairView(TokenObtainPairView):
     def post(self, request, *args, **kwargs):
         response = super().post(request, *args, **kwargs)
         if response.status_code == 200:
             refresh = response.data["refresh"]
 
-            # move refresh token to cookie
             res = Response({"access": response.data["access"]})
             res.set_cookie(
                 key="refresh_token",
                 value=refresh,
-                httponly=True,
-                secure=True,          # only HTTPS
-                samesite="Strict",    # CSRF protection
-                max_age=7*24*60*60,   # 7 days
+                **_refresh_token_cookie_options(),
             )
             return res
         return response
+
+
+@extend_schema(
+    request=BaseSerializers.JWTRefreshSerializer,
+    responses=BaseSerializers.JWTAccessSerializer,
+)
+class CustomTokenRefreshView(TokenRefreshView):
+    def post(self, request, *args, **kwargs):
+        data = request.data.copy()
+        data["refresh"] = data.get("refresh") or request.COOKIES.get("refresh_token")
+        serializer = self.get_serializer(data=data)
+        serializer.is_valid(raise_exception=True)
+
+        response_data = serializer.validated_data.copy()
+        refresh = response_data.pop("refresh", None)
+        response = Response(response_data)
+        if refresh:
+            response.set_cookie(
+                key="refresh_token",
+                value=refresh,
+                **_refresh_token_cookie_options(),
+            )
+        return response
+
+
+@extend_schema(
+    request=BaseSerializers.ChangePasswordSerializer,
+    responses={200: BaseSerializers.JWTAccessSerializer, 400: None},
+    description="Changes the password of the logged-in user. Invalidates all other sessions and returns a fresh access token.",
+)
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+@throttle_classes([PasswordChangeThrottle])
+def change_password(request):
+    serializer = BaseSerializers.ChangePasswordSerializer(
+        data=request.data, context={"request": request}
+    )
+    serializer.is_valid(raise_exception=True)
+
+    user = request.user
+    with transaction.atomic():
+        user.set_password(serializer.validated_data["new_password"])
+        user.save(update_fields=["password"])
+        # Kill every existing refresh token (other devices/sessions)
+        for outstanding in OutstandingToken.objects.filter(user=user):
+            BlacklistedToken.objects.get_or_create(token=outstanding)
+
+    # Issue a new session for the current device so the user isn't logged out
+    refresh = RefreshToken.for_user(user)
+    response = Response({"access": str(refresh.access_token)}, status=status.HTTP_200_OK)
+    response.set_cookie(
+        key="refresh_token",
+        value=str(refresh),
+        **_refresh_token_cookie_options(),
+    )
+    return response

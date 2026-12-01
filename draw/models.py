@@ -22,9 +22,19 @@ class Bracket(models.Model):
     draw_type = models.CharField("Tipo", choices=DRAW_TYPES, max_length=16, blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     officialized_at = models.DateTimeField(null=True, blank=True)
+    public = models.BooleanField("Disponível", default=True)
 
     def __str__(self):
         return f'{self.name} - {self.event.name} {self.event.season}'
+
+
+class BracketAbsence(models.Model):
+    bracket = models.ForeignKey(Bracket, on_delete=models.CASCADE, related_name='attendances')
+    person = models.ForeignKey(Person, on_delete=models.CASCADE, null=True, blank=True)
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, null=True, blank=True)
+
+    class Meta:
+        unique_together = [('bracket', 'person'), ('bracket', 'team')]
     
 
 class Match(models.Model):
@@ -32,6 +42,8 @@ class Match(models.Model):
     # Individuals
     contender_1 = models.ForeignKey(Person, null=True, blank=True, on_delete=models.SET_NULL, related_name="matches_as_contender_1")
     contender_2 = models.ForeignKey(Person, null=True, blank=True, on_delete=models.SET_NULL, related_name="matches_as_contender_2")
+    contender_1_present = models.BooleanField(default=True)
+    contender_2_present = models.BooleanField(default=True)
     winner = models.ForeignKey(Person, null=True, blank=True, on_delete=models.SET_NULL, related_name="matches_won")
     round_number = models.IntegerField()
     is_third_place = models.BooleanField(default=False)
@@ -45,12 +57,21 @@ class Match(models.Model):
     # Teams
     team_contender_1 = models.ForeignKey(Team, null=True, blank=True, on_delete=models.SET_NULL, related_name="matches_as_contender_1")
     team_contender_2 = models.ForeignKey(Team, null=True, blank=True, on_delete=models.SET_NULL, related_name="matches_as_contender_2")
+    team_contender_1_present = models.BooleanField(default=True)
+    team_contender_2_present = models.BooleanField(default=True)
     team_winner = models.ForeignKey(Team, null=True, blank=True, on_delete=models.SET_NULL, related_name="matches_won")
     ongoing = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
+    group = models.ForeignKey("BracketGroup", null=True, blank=True, on_delete=models.CASCADE, related_name="matches")
 
     class Meta:
-        unique_together = ['bracket', 'contender_1', 'contender_2']
+        constraints = [
+            models.UniqueConstraint(
+                fields=["bracket", "contender_1", "contender_2"],
+                condition=models.Q(group__isnull=True),
+                name="unique_knockout_match",
+            )
+        ]
 
     @property
     def is_final(self):
@@ -83,6 +104,9 @@ class Match(models.Model):
         else:
             self.winner = self.contender_1 if winner == 1 else self.contender_2
         self.save()
+
+        if self.group_id:
+            return
 
         if not self.is_third_place:
             self.advance_winner()
@@ -227,7 +251,7 @@ class ScoringRound(models.Model):
 
     def __str__(self):
         return f'{self.bracket.discipline.name} {self.bracket.category.name} {self.bracket.category.gender} Finals'
-
+   
 
 class ScoringEntry(models.Model):
     scoring_round = models.ForeignKey(ScoringRound, on_delete=models.CASCADE, related_name="entries")
@@ -235,6 +259,7 @@ class ScoringEntry(models.Model):
     team = models.ForeignKey(Team, null=True, blank=True, on_delete=models.CASCADE)
     score = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
     rank = models.IntegerField(null=True, blank=True)
+    present = models.BooleanField(default=True)
     entry_number = models.PositiveIntegerField()
     ongoing = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -263,6 +288,31 @@ class ScoringEntry(models.Model):
         else:
             return f'{self.scoring_round.bracket.discipline.name} {self.scoring_round.bracket.category.name} {self.scoring_round.bracket.category.gender} Finals - TBD'
     
+
+class BracketGroup(models.Model):
+    bracket = models.ForeignKey(Bracket, on_delete=models.CASCADE, related_name="groups")
+    number = models.PositiveIntegerField()
+
+    class Meta:
+        unique_together = ["bracket", "number"]
+        ordering = ["number"]
+
+    def __str__(self):
+        return f"{self.bracket.name} - Grupo {self.number}"
+
+
+class BracketGroupMember(models.Model):
+    group = models.ForeignKey(BracketGroup, on_delete=models.CASCADE, related_name="members")
+    person = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="group_memberships")
+    position = models.PositiveIntegerField()
+
+    class Meta:
+        unique_together = ["group", "person"]
+        ordering = ["position"]
+
+    def __str__(self):
+        return f"{self.group.bracket.name} - {self.person.first_name} {self.person.last_name} - Posição {self.position}"
+
 
 class MatchResult(models.Model):
     match = models.OneToOneField(

@@ -2,6 +2,55 @@ from rest_framework import serializers
 from core.models import User
 
 
+class UserDetailSerializer(serializers.Serializer):
+    id = serializers.IntegerField(read_only=True)
+    username = serializers.CharField(read_only=True)
+    email = serializers.EmailField(read_only=True)
+    role = serializers.CharField(read_only=True)
+    tier = serializers.CharField(read_only=True)
+    first_name = serializers.CharField(required=False)
+    last_name = serializers.CharField(required=False)
+    profile_image = serializers.ImageField(source="profile.image", required=False)
+    contact = serializers.IntegerField(source="profile.contact", required=False)
+    bio = serializers.CharField(source="profile.bio", required=False, allow_blank=True)
+    email_contact = serializers.EmailField(
+        source="profile.email_contact",
+        required=False,
+        allow_null=True,
+        allow_blank=True,
+    )
+    cellphone_number = serializers.IntegerField(
+        source="profile.cellphone_number",
+        required=False,
+    )
+    address = serializers.CharField(
+        source="profile.address",
+        required=False,
+        allow_null=True,
+        allow_blank=True,
+    )
+
+    def update(self, instance, validated_data):
+        profile_data = validated_data.pop("profile", {})
+        user_fields = []
+        for field in ("first_name", "last_name"):
+            if field in validated_data:
+                setattr(instance, field, validated_data[field])
+                user_fields.append(field)
+        if user_fields:
+            instance.save(update_fields=user_fields)
+
+        profile = instance.profile
+        profile_fields = []
+        for field, value in profile_data.items():
+            setattr(profile, field, value)
+            profile_fields.append(field)
+        if profile_fields:
+            profile.save(update_fields=profile_fields)
+
+        return instance
+
+
 class UsersSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
@@ -12,14 +61,6 @@ class CompactUsersSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ["id", "username", "role"]
-
-
-class UserDetailSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    username = serializers.CharField()
-    email = serializers.EmailField()
-    role = serializers.CharField()
-    tier = serializers.CharField()
 
 
 class UsersResponseSerializer(serializers.Serializer):

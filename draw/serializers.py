@@ -2,12 +2,15 @@ from rest_framework import serializers
 import draw.models as models
 from registration.serializers.base import CompactPersonSerializer, CompactTeamSerializer
 from core.serializers.categories import CompactCategorySerializer
+from events.models import DisciplineMember, DisciplineTeam
 
 
 class BracketSerializer(serializers.ModelSerializer):
     category = CompactCategorySerializer()
     is_team = serializers.SerializerMethodField()
     has_only_scoring_rounds = serializers.SerializerMethodField()
+    athlete_count = serializers.SerializerMethodField()
+    team_count = serializers.SerializerMethodField()
 
     class Meta:
         model = models.Bracket
@@ -19,6 +22,37 @@ class BracketSerializer(serializers.ModelSerializer):
     def get_has_only_scoring_rounds(self, obj):
         return obj.scoring_rounds.exists() and not obj.matches.exists()
 
+    def get_athlete_count(self, obj):
+        return DisciplineMember.objects.filter(
+            discipline=obj.discipline,
+            category=obj.category,
+        ).values("person_id").distinct().count()
+
+    def get_team_count(self, obj):
+        return DisciplineTeam.objects.filter(
+            discipline=obj.discipline,
+            team__category=obj.category,
+        ).values("team_id").distinct().count()
+
+
+class CompactBracketSerializer(serializers.ModelSerializer):
+    category = CompactCategorySerializer()
+    is_team = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = models.Bracket
+        exclude = [
+            "draw_type", 
+            "created_at", 
+            "discipline", 
+            "public", 
+            "officialized_at", 
+            "event"
+        ]
+
+    def get_is_team(self, obj):
+        return obj.discipline.is_team
+
 
 class CreateBracketSerializer(serializers.ModelSerializer):
     class Meta:
@@ -29,6 +63,26 @@ class CreateBracketSerializer(serializers.ModelSerializer):
 class MergeBracketSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=255)
     category_id = serializers.IntegerField()
+
+
+class ReGenBracketDrawSerializer(serializers.Serializer):
+    splitClubs = serializers.BooleanField()
+    splitFavourites = serializers.BooleanField()
+    removed_ids = serializers.ListField(
+        child=serializers.CharField(),
+        required=False,
+        allow_empty=True,
+        help_text="Lista de IDs dos Membros/Equipas a serem removidos da bracket corrente"
+    )
+    added_ids  = serializers.ListField(
+        child=serializers.CharField(),
+        required=False,
+        allow_empty=True,
+        help_text="Lista de IDs dos Membros/Equipas a serem adicionados à bracket corrente"
+    )
+    maxMembersPerGroup = serializers.CharField(required=False, allow_blank=True)
+    minMembersPerGroup = serializers.CharField(required=False, allow_blank=True)
+    finalsSize = serializers.CharField(required=False, allow_blank=True)
 
 
 class KataResultSerializer(serializers.ModelSerializer):
@@ -81,6 +135,7 @@ class MatchSerializer(serializers.ModelSerializer):
     contender_2_dorsal = serializers.SerializerMethodField()
     team_contender_1_dorsals = serializers.SerializerMethodField()
     team_contender_2_dorsals = serializers.SerializerMethodField()
+    group_number = serializers.SerializerMethodField()
     
     class Meta:
         model = models.Match
@@ -123,6 +178,9 @@ class MatchSerializer(serializers.ModelSerializer):
     def get_team_contender_2_dorsals(self, obj):
         return self._get_team_dorsals(obj.team_contender_2)
 
+    def get_group_number(self, obj):
+        return obj.group.number if obj.group is not None else None 
+
 
 class CreateMatchSerializer(serializers.ModelSerializer):
     class Meta:
@@ -131,8 +189,8 @@ class CreateMatchSerializer(serializers.ModelSerializer):
 
 
 class UpdateMatchSerializer(serializers.ModelSerializer):
-    kataresult = KataResultSerializer(required=False)
-    kumiteresult = KumiteResultSerializer(required=False)
+    kataresult = KataResultSerializer(required=False, allow_null=True)
+    kumiteresult = KumiteResultSerializer(required=False, allow_null=True)
 
     class Meta:
         model = models.Match
@@ -171,6 +229,8 @@ class UpdateMatchSerializer(serializers.ModelSerializer):
                 match=instance,
                 defaults=kata_data,
             )
+        else:
+            models.KataResult.objects.filter(match=instance).delete()
         
         # Update or create KumiteResult if data was provided
         if kumite_data is not None:
@@ -178,6 +238,8 @@ class UpdateMatchSerializer(serializers.ModelSerializer):
                 match=instance,
                 defaults=kumite_data,
             )
+        else:
+            models.KumiteResult.objects.filter(match=instance).delete()
 
         return instance
 

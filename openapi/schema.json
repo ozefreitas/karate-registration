@@ -14,13 +14,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -40,6 +34,55 @@
                 }
             }
         },
+        "/auth/change-password/": {
+            "post": {
+                "operationId": "auth_change_password_create",
+                "description": "Changes the password of the logged-in user. Invalidates all other sessions and returns a fresh access token.",
+                "tags": [
+                    "auth"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangePassword"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangePassword"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangePassword"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JWTAccess"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
         "/auth/token/": {
             "post": {
                 "operationId": "auth_token_create",
@@ -51,17 +94,17 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/TokenObtainPair"
+                                "$ref": "#/components/schemas/JWTLogin"
                             }
                         },
                         "application/x-www-form-urlencoded": {
                             "schema": {
-                                "$ref": "#/components/schemas/TokenObtainPair"
+                                "$ref": "#/components/schemas/JWTLogin"
                             }
                         },
                         "multipart/form-data": {
                             "schema": {
-                                "$ref": "#/components/schemas/TokenObtainPair"
+                                "$ref": "#/components/schemas/JWTLogin"
                             }
                         }
                     },
@@ -72,7 +115,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/TokenObtainPair"
+                                    "$ref": "#/components/schemas/JWTAccess"
                                 }
                             }
                         },
@@ -92,28 +135,27 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/TokenRefresh"
+                                "$ref": "#/components/schemas/JWTRefresh"
                             }
                         },
                         "application/x-www-form-urlencoded": {
                             "schema": {
-                                "$ref": "#/components/schemas/TokenRefresh"
+                                "$ref": "#/components/schemas/JWTRefresh"
                             }
                         },
                         "multipart/form-data": {
                             "schema": {
-                                "$ref": "#/components/schemas/TokenRefresh"
+                                "$ref": "#/components/schemas/JWTRefresh"
                             }
                         }
-                    },
-                    "required": true
+                    }
                 },
                 "responses": {
                     "200": {
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/TokenRefresh"
+                                    "$ref": "#/components/schemas/JWTAccess"
                                 }
                             }
                         },
@@ -139,13 +181,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -191,13 +227,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -233,13 +263,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -293,13 +317,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -352,13 +370,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -392,13 +404,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -427,13 +433,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -471,17 +471,17 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/Bracket"
+                                "$ref": "#/components/schemas/ReGenBracketDraw"
                             }
                         },
                         "application/x-www-form-urlencoded": {
                             "schema": {
-                                "$ref": "#/components/schemas/Bracket"
+                                "$ref": "#/components/schemas/ReGenBracketDraw"
                             }
                         },
                         "multipart/form-data": {
                             "schema": {
-                                "$ref": "#/components/schemas/Bracket"
+                                "$ref": "#/components/schemas/ReGenBracketDraw"
                             }
                         }
                     },
@@ -489,13 +489,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -551,13 +545,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -613,13 +601,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -662,13 +644,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -714,13 +690,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -840,13 +810,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -889,13 +853,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -931,13 +889,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -991,13 +943,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1050,13 +996,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1090,13 +1030,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1114,13 +1048,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1172,13 +1100,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -1222,13 +1144,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -1265,13 +1181,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -1326,13 +1236,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -1386,13 +1290,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -1427,13 +1325,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -1452,13 +1344,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -1484,13 +1370,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1515,13 +1395,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1566,13 +1440,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1608,13 +1476,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1667,13 +1529,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1726,13 +1582,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1766,13 +1616,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1801,13 +1645,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1853,13 +1691,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1895,13 +1727,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1955,13 +1781,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2014,13 +1834,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2054,13 +1868,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2099,13 +1907,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2130,13 +1932,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2181,13 +1977,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2232,13 +2022,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2282,13 +2066,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2313,13 +2091,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2364,13 +2136,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2405,13 +2171,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2463,13 +2223,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2521,13 +2275,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2560,13 +2308,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2584,13 +2326,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2607,300 +2343,6 @@
                 }
             }
         },
-        "/clubs/": {
-            "get": {
-                "operationId": "clubs_list",
-                "parameters": [
-                    {
-                        "name": "page",
-                        "required": false,
-                        "in": "query",
-                        "description": "A page number within the paginated result set.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "page_size",
-                        "required": false,
-                        "in": "query",
-                        "description": "Number of results to return per page.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "tags": [
-                    "clubs"
-                ],
-                "security": [
-                    {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/PaginatedClubsList"
-                                }
-                            }
-                        },
-                        "description": ""
-                    }
-                }
-            },
-            "post": {
-                "operationId": "clubs_create",
-                "tags": [
-                    "clubs"
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/CreateClub"
-                            }
-                        },
-                        "application/x-www-form-urlencoded": {
-                            "schema": {
-                                "$ref": "#/components/schemas/CreateClub"
-                            }
-                        },
-                        "multipart/form-data": {
-                            "schema": {
-                                "$ref": "#/components/schemas/CreateClub"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "security": [
-                    {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/CreateClub"
-                                }
-                            }
-                        },
-                        "description": ""
-                    }
-                }
-            }
-        },
-        "/clubs/{id}/": {
-            "get": {
-                "operationId": "clubs_retrieve",
-                "parameters": [
-                    {
-                        "in": "path",
-                        "name": "id",
-                        "schema": {
-                            "type": "integer"
-                        },
-                        "description": "A unique integer value identifying this club.",
-                        "required": true
-                    }
-                ],
-                "tags": [
-                    "clubs"
-                ],
-                "security": [
-                    {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Clubs"
-                                }
-                            }
-                        },
-                        "description": ""
-                    }
-                }
-            },
-            "put": {
-                "operationId": "clubs_update",
-                "parameters": [
-                    {
-                        "in": "path",
-                        "name": "id",
-                        "schema": {
-                            "type": "integer"
-                        },
-                        "description": "A unique integer value identifying this club.",
-                        "required": true
-                    }
-                ],
-                "tags": [
-                    "clubs"
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Clubs"
-                            }
-                        },
-                        "application/x-www-form-urlencoded": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Clubs"
-                            }
-                        },
-                        "multipart/form-data": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Clubs"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "security": [
-                    {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Clubs"
-                                }
-                            }
-                        },
-                        "description": ""
-                    }
-                }
-            },
-            "patch": {
-                "operationId": "clubs_partial_update",
-                "parameters": [
-                    {
-                        "in": "path",
-                        "name": "id",
-                        "schema": {
-                            "type": "integer"
-                        },
-                        "description": "A unique integer value identifying this club.",
-                        "required": true
-                    }
-                ],
-                "tags": [
-                    "clubs"
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/PatchedClubs"
-                            }
-                        },
-                        "application/x-www-form-urlencoded": {
-                            "schema": {
-                                "$ref": "#/components/schemas/PatchedClubs"
-                            }
-                        },
-                        "multipart/form-data": {
-                            "schema": {
-                                "$ref": "#/components/schemas/PatchedClubs"
-                            }
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Clubs"
-                                }
-                            }
-                        },
-                        "description": ""
-                    }
-                }
-            },
-            "delete": {
-                "operationId": "clubs_destroy",
-                "parameters": [
-                    {
-                        "in": "path",
-                        "name": "id",
-                        "schema": {
-                            "type": "integer"
-                        },
-                        "description": "A unique integer value identifying this club.",
-                        "required": true
-                    }
-                ],
-                "tags": [
-                    "clubs"
-                ],
-                "security": [
-                    {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "No response body"
-                    }
-                }
-            }
-        },
         "/current_season/": {
             "get": {
                 "operationId": "current_season_retrieve",
@@ -2910,13 +2352,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -2997,13 +2433,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3046,13 +2476,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3088,13 +2512,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3148,13 +2566,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3207,13 +2619,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3247,13 +2653,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3302,13 +2702,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3364,13 +2758,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3426,13 +2814,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3488,13 +2870,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3530,13 +2906,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3565,13 +2935,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3620,13 +2984,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3682,13 +3040,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3744,13 +3096,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3849,6 +3195,14 @@
                     },
                     {
                         "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Full-text search across name fields"
+                    },
+                    {
+                        "in": "query",
                         "name": "season",
                         "schema": {
                             "type": "string"
@@ -3860,13 +3214,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3909,13 +3257,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3951,13 +3293,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4011,13 +3347,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4070,13 +3400,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4110,13 +3434,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4165,13 +3483,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4292,13 +3604,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4334,13 +3640,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4376,13 +3676,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4431,13 +3725,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4473,13 +3761,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4535,13 +3817,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4597,13 +3873,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4659,13 +3929,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4690,13 +3954,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4721,13 +3979,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4837,13 +4089,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4868,13 +4114,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -4921,13 +4161,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -4964,13 +4198,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -5025,13 +4253,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -5085,13 +4307,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -5126,13 +4342,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -5143,73 +4353,16 @@
                 }
             }
         },
-        "/login/": {
-            "post": {
-                "operationId": "login_create",
-                "tags": [
-                    "login"
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/x-www-form-urlencoded": {
-                            "schema": {
-                                "$ref": "#/components/schemas/AuthLogin"
-                            }
-                        },
-                        "multipart/form-data": {
-                            "schema": {
-                                "$ref": "#/components/schemas/AuthLogin"
-                            }
-                        },
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/AuthLogin"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "security": [
-                    {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/AuthLogin"
-                                }
-                            }
-                        },
-                        "description": ""
-                    }
-                }
-            }
-        },
         "/logout/": {
             "post": {
                 "operationId": "logout_create",
-                "description": "Logs out the authenticated user by deleting their auth token.",
+                "description": "Revokes the current JWT refresh token.",
                 "tags": [
                     "logout"
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5250,13 +4403,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5302,13 +4449,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5344,13 +4485,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5403,13 +4538,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5462,13 +4591,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5502,13 +4625,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5556,13 +4673,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5617,13 +4728,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5678,13 +4783,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5709,13 +4808,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5760,13 +4853,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5809,13 +4896,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5851,13 +4932,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5911,13 +4986,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5970,13 +5039,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6010,13 +5073,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6063,13 +5120,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -6113,13 +5164,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -6156,13 +5201,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -6217,13 +5256,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -6277,13 +5310,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -6318,13 +5345,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -6363,13 +5384,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6412,13 +5427,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6454,13 +5463,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6514,13 +5517,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6573,13 +5570,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6613,13 +5604,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6637,13 +5622,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6689,13 +5668,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6731,13 +5704,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6791,13 +5758,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6850,13 +5811,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6890,13 +5845,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6932,13 +5881,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6984,13 +5927,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -7026,13 +5963,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -7086,13 +6017,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -7145,13 +6070,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -7185,13 +6104,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -7259,13 +6172,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -7308,13 +6215,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -7350,13 +6251,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -7410,13 +6305,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -7469,13 +6358,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -7509,13 +6392,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -7553,13 +6430,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -7623,19 +6494,20 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
                 "responses": {
-                    "201": {
-                        "description": "No response body"
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PasswordResetConfirmResponse"
+                                }
+                            }
+                        },
+                        "description": ""
                     },
                     "400": {
                         "description": "No response body"
@@ -7672,18 +6544,19 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
-                    "201": {
-                        "description": "No response body"
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PasswordRecoveryURL"
+                                }
+                            }
+                        },
+                        "description": ""
                     },
                     "400": {
                         "description": "No response body"
@@ -7700,13 +6573,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -7748,13 +6615,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -7882,6 +6743,14 @@
                         "schema": {
                             "type": "integer"
                         }
+                    },
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Full-text search across name fields"
                     }
                 ],
                 "tags": [
@@ -7889,13 +6758,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -7938,13 +6801,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -7980,13 +6837,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -8040,13 +6891,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -8099,13 +6944,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -8139,13 +6978,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -8279,13 +7112,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -8310,13 +7137,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -8415,13 +7236,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -8449,13 +7264,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -8468,300 +7277,6 @@
                             }
                         },
                         "description": ""
-                    }
-                }
-            }
-        },
-        "/request_acount/": {
-            "get": {
-                "operationId": "request_acount_list",
-                "parameters": [
-                    {
-                        "name": "page",
-                        "required": false,
-                        "in": "query",
-                        "description": "A page number within the paginated result set.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "page_size",
-                        "required": false,
-                        "in": "query",
-                        "description": "Number of results to return per page.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "tags": [
-                    "request_acount"
-                ],
-                "security": [
-                    {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/PaginatedRequestedAcountList"
-                                }
-                            }
-                        },
-                        "description": ""
-                    }
-                }
-            },
-            "post": {
-                "operationId": "request_acount_create",
-                "tags": [
-                    "request_acount"
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/RequestedAcount"
-                            }
-                        },
-                        "application/x-www-form-urlencoded": {
-                            "schema": {
-                                "$ref": "#/components/schemas/RequestedAcount"
-                            }
-                        },
-                        "multipart/form-data": {
-                            "schema": {
-                                "$ref": "#/components/schemas/RequestedAcount"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "security": [
-                    {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/RequestedAcount"
-                                }
-                            }
-                        },
-                        "description": ""
-                    }
-                }
-            }
-        },
-        "/request_acount/{id}/": {
-            "get": {
-                "operationId": "request_acount_retrieve",
-                "parameters": [
-                    {
-                        "in": "path",
-                        "name": "id",
-                        "schema": {
-                            "type": "integer"
-                        },
-                        "description": "A unique integer value identifying this requested acount.",
-                        "required": true
-                    }
-                ],
-                "tags": [
-                    "request_acount"
-                ],
-                "security": [
-                    {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/RequestedAcount"
-                                }
-                            }
-                        },
-                        "description": ""
-                    }
-                }
-            },
-            "put": {
-                "operationId": "request_acount_update",
-                "parameters": [
-                    {
-                        "in": "path",
-                        "name": "id",
-                        "schema": {
-                            "type": "integer"
-                        },
-                        "description": "A unique integer value identifying this requested acount.",
-                        "required": true
-                    }
-                ],
-                "tags": [
-                    "request_acount"
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/RequestedAcount"
-                            }
-                        },
-                        "application/x-www-form-urlencoded": {
-                            "schema": {
-                                "$ref": "#/components/schemas/RequestedAcount"
-                            }
-                        },
-                        "multipart/form-data": {
-                            "schema": {
-                                "$ref": "#/components/schemas/RequestedAcount"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "security": [
-                    {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/RequestedAcount"
-                                }
-                            }
-                        },
-                        "description": ""
-                    }
-                }
-            },
-            "patch": {
-                "operationId": "request_acount_partial_update",
-                "parameters": [
-                    {
-                        "in": "path",
-                        "name": "id",
-                        "schema": {
-                            "type": "integer"
-                        },
-                        "description": "A unique integer value identifying this requested acount.",
-                        "required": true
-                    }
-                ],
-                "tags": [
-                    "request_acount"
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/PatchedRequestedAcount"
-                            }
-                        },
-                        "application/x-www-form-urlencoded": {
-                            "schema": {
-                                "$ref": "#/components/schemas/PatchedRequestedAcount"
-                            }
-                        },
-                        "multipart/form-data": {
-                            "schema": {
-                                "$ref": "#/components/schemas/PatchedRequestedAcount"
-                            }
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/RequestedAcount"
-                                }
-                            }
-                        },
-                        "description": ""
-                    }
-                }
-            },
-            "delete": {
-                "operationId": "request_acount_destroy",
-                "parameters": [
-                    {
-                        "in": "path",
-                        "name": "id",
-                        "schema": {
-                            "type": "integer"
-                        },
-                        "description": "A unique integer value identifying this requested acount.",
-                        "required": true
-                    }
-                ],
-                "tags": [
-                    "request_acount"
-                ],
-                "security": [
-                    {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "No response body"
                     }
                 }
             }
@@ -8896,13 +7411,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
@@ -8963,13 +7472,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -9015,13 +7518,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -9057,13 +7554,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -9116,13 +7607,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -9175,13 +7660,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -9215,18 +7694,49 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
                     "204": {
                         "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/search/": {
+            "get": {
+                "operationId": "global_search",
+                "description": "Search across the user's accessible records (people, etc). Results are scoped to the requesting user's club/ownership.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Search query (min 2 characters)",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "search"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SearchResponse"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -9260,13 +7770,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -9288,13 +7792,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -9316,67 +7814,12 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
-                    },
-                    "400": {
-                        "description": "No response body"
-                    }
-                }
-            }
-        },
-        "/sign_up/register_user/": {
-            "post": {
-                "operationId": "sign_up_register_user_create",
-                "description": "Register a new user with username, email and password.",
-                "tags": [
-                    "sign_up"
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/RegisterUser"
-                            }
-                        },
-                        "application/x-www-form-urlencoded": {
-                            "schema": {
-                                "$ref": "#/components/schemas/RegisterUser"
-                            }
-                        },
-                        "multipart/form-data": {
-                            "schema": {
-                                "$ref": "#/components/schemas/RegisterUser"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "security": [
-                    {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
-                    },
-                    {}
-                ],
-                "responses": {
-                    "201": {
                         "description": "No response body"
                     },
                     "400": {
@@ -9413,13 +7856,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -9462,13 +7899,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -9504,13 +7935,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -9564,13 +7989,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -9623,13 +8042,7 @@
                 },
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -9663,13 +8076,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -9687,13 +8094,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -9711,13 +8112,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -9766,13 +8161,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -9798,13 +8187,7 @@
                 ],
                 "security": [
                     {
-                        "basicAuth": []
-                    },
-                    {
-                        "cookieAuth": []
-                    },
-                    {
-                        "tokenAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -9975,21 +8358,6 @@
                     "message"
                 ]
             },
-            "AuthLogin": {
-                "type": "object",
-                "properties": {
-                    "username": {
-                        "type": "string"
-                    },
-                    "password": {
-                        "type": "string"
-                    }
-                },
-                "required": [
-                    "password",
-                    "username"
-                ]
-            },
             "AvailableQuoteYears": {
                 "type": "object",
                 "properties": {
@@ -10022,6 +8390,14 @@
                         "type": "string",
                         "readOnly": true
                     },
+                    "athlete_count": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "team_count": {
+                        "type": "string",
+                        "readOnly": true
+                    },
                     "name": {
                         "type": "string",
                         "title": "Prova",
@@ -10046,6 +8422,10 @@
                         "format": "date-time",
                         "nullable": true
                     },
+                    "public": {
+                        "type": "boolean",
+                        "title": "Disponível"
+                    },
                     "event": {
                         "type": "string",
                         "title": "Evento"
@@ -10056,6 +8436,7 @@
                     }
                 },
                 "required": [
+                    "athlete_count",
                     "category",
                     "created_at",
                     "discipline",
@@ -10063,7 +8444,8 @@
                     "has_only_scoring_rounds",
                     "id",
                     "is_team",
-                    "name"
+                    "name",
+                    "team_count"
                 ]
             },
             "Category": {
@@ -10164,6 +8546,9 @@
             "CategoryStats": {
                 "type": "object",
                 "properties": {
+                    "is_team": {
+                        "type": "boolean"
+                    },
                     "discipline_id": {
                         "type": "integer"
                     },
@@ -10176,16 +8561,39 @@
                     "category_name": {
                         "type": "string"
                     },
-                    "member_count": {
+                    "count": {
                         "type": "integer"
                     }
                 },
                 "required": [
                     "category_id",
                     "category_name",
+                    "count",
                     "discipline_id",
                     "discipline_name",
-                    "member_count"
+                    "is_team"
+                ]
+            },
+            "ChangePassword": {
+                "type": "object",
+                "properties": {
+                    "old_password": {
+                        "type": "string",
+                        "writeOnly": true
+                    },
+                    "new_password": {
+                        "type": "string",
+                        "writeOnly": true
+                    },
+                    "new_password2": {
+                        "type": "string",
+                        "writeOnly": true
+                    }
+                },
+                "required": [
+                    "new_password",
+                    "new_password2",
+                    "old_password"
                 ]
             },
             "CheckEventRate": {
@@ -10220,7 +8628,7 @@
                 "type": "object",
                 "properties": {
                     "bracket": {
-                        "$ref": "#/components/schemas/Bracket"
+                        "$ref": "#/components/schemas/CompactBracket"
                     },
                     "event": {
                         "type": "string",
@@ -10356,34 +8764,6 @@
                     "due_date",
                     "id",
                     "year"
-                ]
-            },
-            "Clubs": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer",
-                        "readOnly": true
-                    },
-                    "name": {
-                        "type": "string",
-                        "title": "Clube",
-                        "maxLength": 99
-                    },
-                    "is_registered": {
-                        "type": "boolean"
-                    },
-                    "is_admin": {
-                        "type": "boolean"
-                    },
-                    "mother_acount": {
-                        "type": "integer",
-                        "nullable": true
-                    }
-                },
-                "required": [
-                    "id",
-                    "name"
                 ]
             },
             "ClubsCreatePerson": {
@@ -10527,22 +8907,39 @@
                 "type": "string",
                 "description": "* `event_not_ended` - event_not_ended\n* `already_rated` - already_rated\n* `can_rate` - can_rate"
             },
+            "CompactBracket": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "category": {
+                        "$ref": "#/components/schemas/CompactCategory"
+                    },
+                    "is_team": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "Prova",
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "category",
+                    "id",
+                    "is_team",
+                    "name"
+                ]
+            },
             "CompactCategorizedPersons": {
                 "type": "object",
                 "properties": {
                     "id": {
                         "type": "string",
                         "readOnly": true
-                    },
-                    "first_name": {
-                        "type": "string",
-                        "title": "Primeiro Nome",
-                        "maxLength": 200
-                    },
-                    "last_name": {
-                        "type": "string",
-                        "title": "Último Nome",
-                        "maxLength": 200
                     },
                     "gender": {
                         "allOf": [
@@ -10559,15 +8956,25 @@
                     "full_name": {
                         "type": "string",
                         "readOnly": true
+                    },
+                    "age": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "weight": {
+                        "type": "integer",
+                        "maximum": 2147483647,
+                        "minimum": 0,
+                        "nullable": true,
+                        "title": "Peso"
                     }
                 },
                 "required": [
+                    "age",
                     "club",
-                    "first_name",
                     "full_name",
                     "gender",
-                    "id",
-                    "last_name"
+                    "id"
                 ]
             },
             "CompactCategory": {
@@ -10912,6 +9319,10 @@
                         "format": "date-time",
                         "nullable": true
                     },
+                    "public": {
+                        "type": "boolean",
+                        "title": "Disponível"
+                    },
                     "event": {
                         "type": "string",
                         "title": "Evento"
@@ -11058,22 +9469,6 @@
                     "created_at",
                     "id",
                     "place"
-                ]
-            },
-            "CreateClub": {
-                "type": "object",
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "title": "Clube",
-                        "maxLength": 99
-                    },
-                    "is_admin": {
-                        "type": "boolean"
-                    }
-                },
-                "required": [
-                    "name"
                 ]
             },
             "CreateClubSettigs": {
@@ -11300,6 +9695,12 @@
                         "type": "integer",
                         "readOnly": true
                     },
+                    "contender_1_present": {
+                        "type": "boolean"
+                    },
+                    "contender_2_present": {
+                        "type": "boolean"
+                    },
                     "round_number": {
                         "type": "integer",
                         "maximum": 2147483647,
@@ -11312,6 +9713,12 @@
                         "type": "integer",
                         "maximum": 2147483647,
                         "minimum": -2147483648
+                    },
+                    "team_contender_1_present": {
+                        "type": "boolean"
+                    },
+                    "team_contender_2_present": {
+                        "type": "boolean"
                     },
                     "ongoing": {
                         "type": "boolean"
@@ -11354,6 +9761,10 @@
                     },
                     "team_winner": {
                         "type": "string",
+                        "nullable": true
+                    },
+                    "group": {
+                        "type": "integer",
                         "nullable": true
                     }
                 },
@@ -11808,6 +10219,10 @@
                         "type": "string",
                         "readOnly": true
                     },
+                    "has_draw": {
+                        "type": "string",
+                        "readOnly": true
+                    },
                     "name": {
                         "type": "string",
                         "title": "Nome",
@@ -11909,6 +10324,7 @@
                     "has_any_indiv",
                     "has_any_team",
                     "has_coach",
+                    "has_draw",
                     "individuals",
                     "is_closed",
                     "is_open",
@@ -12054,6 +10470,42 @@
                 ],
                 "type": "string",
                 "description": "* `15` - 9º Kyu\n* `14.5` - 8º Kyu Kari\n* `14` - 8º Kyu\n* `13.5` - 7º Kyu Kari\n* `13` - 7º Kyu\n* `12.5` - 6º Kyu Kari\n* `12` - 6º Kyu\n* `11.5` - 5º Kyu Kari\n* `11` - 5º Kyu\n* `10.5` - 4º Kyu Kari\n* `10` - 4º Kyu\n* `9.5` - 3º Kyu Kari\n* `9` - 3º Kyu\n* `8` - 2º Kyu\n* `7` - 1º Kyu\n* `6` - 1º Dan\n* `5` - 2º Dan\n* `4` - 3º Dan\n* `3` - 4º Dan\n* `2` - 5º Dan\n* `1` - 6º Dan"
+            },
+            "JWTAccess": {
+                "type": "object",
+                "properties": {
+                    "access": {
+                        "type": "string",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "access"
+                ]
+            },
+            "JWTLogin": {
+                "type": "object",
+                "properties": {
+                    "username": {
+                        "type": "string"
+                    },
+                    "password": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "password",
+                    "username"
+                ]
+            },
+            "JWTRefresh": {
+                "type": "object",
+                "properties": {
+                    "refresh": {
+                        "type": "string",
+                        "writeOnly": true
+                    }
+                }
             },
             "KataEnum": {
                 "enum": [
@@ -12242,6 +10694,16 @@
                         "type": "string",
                         "readOnly": true
                     },
+                    "group_number": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "contender_1_present": {
+                        "type": "boolean"
+                    },
+                    "contender_2_present": {
+                        "type": "boolean"
+                    },
                     "round_number": {
                         "type": "integer",
                         "maximum": 2147483647,
@@ -12254,6 +10716,12 @@
                         "type": "integer",
                         "maximum": 2147483647,
                         "minimum": -2147483648
+                    },
+                    "team_contender_1_present": {
+                        "type": "boolean"
+                    },
+                    "team_contender_2_present": {
+                        "type": "boolean"
                     },
                     "ongoing": {
                         "type": "boolean"
@@ -12273,6 +10741,10 @@
                     "feeds_into_scoring": {
                         "type": "integer",
                         "nullable": true
+                    },
+                    "group": {
+                        "type": "integer",
+                        "nullable": true
                     }
                 },
                 "required": [
@@ -12282,6 +10754,7 @@
                     "contender_2",
                     "contender_2_dorsal",
                     "created_at",
+                    "group_number",
                     "id",
                     "kataresult",
                     "kumiteresult",
@@ -12873,37 +11346,6 @@
                     }
                 }
             },
-            "PaginatedClubsList": {
-                "type": "object",
-                "required": [
-                    "count",
-                    "results"
-                ],
-                "properties": {
-                    "count": {
-                        "type": "integer",
-                        "example": 123
-                    },
-                    "next": {
-                        "type": "string",
-                        "nullable": true,
-                        "format": "uri",
-                        "example": "http://api.example.org/accounts/?page=4"
-                    },
-                    "previous": {
-                        "type": "string",
-                        "nullable": true,
-                        "format": "uri",
-                        "example": "http://api.example.org/accounts/?page=2"
-                    },
-                    "results": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/Clubs"
-                        }
-                    }
-                }
-            },
             "PaginatedCompactEventsList": {
                 "type": "object",
                 "required": [
@@ -13183,37 +11625,6 @@
                     }
                 }
             },
-            "PaginatedRequestedAcountList": {
-                "type": "object",
-                "required": [
-                    "count",
-                    "results"
-                ],
-                "properties": {
-                    "count": {
-                        "type": "integer",
-                        "example": 123
-                    },
-                    "next": {
-                        "type": "string",
-                        "nullable": true,
-                        "format": "uri",
-                        "example": "http://api.example.org/accounts/?page=4"
-                    },
-                    "previous": {
-                        "type": "string",
-                        "nullable": true,
-                        "format": "uri",
-                        "example": "http://api.example.org/accounts/?page=2"
-                    },
-                    "results": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/RequestedAcount"
-                        }
-                    }
-                }
-            },
             "PaginatedTeamsList": {
                 "type": "object",
                 "required": [
@@ -13282,10 +11693,37 @@
                     "password": {
                         "type": "string",
                         "writeOnly": true
+                    },
+                    "password2": {
+                        "type": "string",
+                        "writeOnly": true
                     }
                 },
                 "required": [
-                    "password"
+                    "password",
+                    "password2"
+                ]
+            },
+            "PasswordRecoveryURL": {
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "url"
+                ]
+            },
+            "PasswordResetConfirmResponse": {
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "success"
                 ]
             },
             "PatchClubSettigs": {
@@ -13392,6 +11830,14 @@
                         "type": "string",
                         "readOnly": true
                     },
+                    "athlete_count": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "team_count": {
+                        "type": "string",
+                        "readOnly": true
+                    },
                     "name": {
                         "type": "string",
                         "title": "Prova",
@@ -13415,6 +11861,10 @@
                         "type": "string",
                         "format": "date-time",
                         "nullable": true
+                    },
+                    "public": {
+                        "type": "boolean",
+                        "title": "Disponível"
                     },
                     "event": {
                         "type": "string",
@@ -13517,7 +11967,7 @@
                 "type": "object",
                 "properties": {
                     "bracket": {
-                        "$ref": "#/components/schemas/Bracket"
+                        "$ref": "#/components/schemas/CompactBracket"
                     },
                     "event": {
                         "type": "string",
@@ -13557,30 +12007,6 @@
                         "type": "string",
                         "format": "decimal",
                         "pattern": "^-?\\d{0,5}(?:\\.\\d{0,2})?$"
-                    }
-                }
-            },
-            "PatchedClubs": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer",
-                        "readOnly": true
-                    },
-                    "name": {
-                        "type": "string",
-                        "title": "Clube",
-                        "maxLength": 99
-                    },
-                    "is_registered": {
-                        "type": "boolean"
-                    },
-                    "is_admin": {
-                        "type": "boolean"
-                    },
-                    "mother_acount": {
-                        "type": "integer",
-                        "nullable": true
                     }
                 }
             },
@@ -13661,6 +12087,10 @@
                         "readOnly": true
                     },
                     "has_coach": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "has_draw": {
                         "type": "string",
                         "readOnly": true
                     },
@@ -14039,36 +12469,6 @@
                     }
                 }
             },
-            "PatchedRequestedAcount": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer",
-                        "readOnly": true
-                    },
-                    "username": {
-                        "type": "string",
-                        "maxLength": 128
-                    },
-                    "first_name": {
-                        "type": "string",
-                        "maxLength": 64
-                    },
-                    "last_name": {
-                        "type": "string",
-                        "maxLength": 64
-                    },
-                    "id_number": {
-                        "type": "string",
-                        "maxLength": 64
-                    },
-                    "email": {
-                        "type": "string",
-                        "format": "email",
-                        "maxLength": 254
-                    }
-                }
-            },
             "PatchedTeams": {
                 "type": "object",
                 "properties": {
@@ -14173,12 +12573,34 @@
                         "readOnly": true
                     },
                     "kataresult": {
-                        "$ref": "#/components/schemas/KataResult"
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/KataResult"
+                            }
+                        ],
+                        "nullable": true
                     },
                     "kumiteresult": {
-                        "$ref": "#/components/schemas/KumiteResult"
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/KumiteResult"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "contender_1_present": {
+                        "type": "boolean"
+                    },
+                    "contender_2_present": {
+                        "type": "boolean"
                     },
                     "is_third_place": {
+                        "type": "boolean"
+                    },
+                    "team_contender_1_present": {
+                        "type": "boolean"
+                    },
+                    "team_contender_2_present": {
                         "type": "boolean"
                     },
                     "ongoing": {
@@ -14220,6 +12642,10 @@
                     "team_winner": {
                         "type": "string",
                         "nullable": true
+                    },
+                    "group": {
+                        "type": "integer",
+                        "nullable": true
                     }
                 }
             },
@@ -14240,6 +12666,9 @@
                         "maximum": 2147483647,
                         "minimum": -2147483648,
                         "nullable": true
+                    },
+                    "present": {
+                        "type": "boolean"
                     },
                     "ongoing": {
                         "type": "boolean"
@@ -14396,46 +12825,42 @@
                     "rating_signal"
                 ]
             },
-            "RegisterUser": {
+            "ReGenBracketDraw": {
                 "type": "object",
-                "description": "Will check for the tohen authenticity, expiration and usage before creating an user acount",
                 "properties": {
-                    "first_name": {
-                        "type": "string",
-                        "title": "Primeiro nome",
-                        "maxLength": 150
+                    "splitClubs": {
+                        "type": "boolean"
                     },
-                    "last_name": {
-                        "type": "string",
-                        "title": "Último nome",
-                        "maxLength": 150
+                    "splitFavourites": {
+                        "type": "boolean"
                     },
-                    "email": {
-                        "type": "string",
-                        "format": "email",
-                        "title": "Endereço de email",
-                        "maxLength": 254
+                    "removed_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "Lista de IDs dos Membros/Equipas a serem removidos da bracket corrente"
                     },
-                    "username": {
-                        "type": "string",
-                        "title": "Utilizador",
-                        "description": "Obrigatório. 150 carateres ou menos. Apenas letras, dígitos @/./+/-/_.",
-                        "pattern": "^[\\w.@+-]+$",
-                        "maxLength": 150
+                    "added_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "Lista de IDs dos Membros/Equipas a serem adicionados à bracket corrente"
                     },
-                    "password": {
-                        "type": "string",
-                        "writeOnly": true
+                    "maxMembersPerGroup": {
+                        "type": "string"
                     },
-                    "token": {
-                        "type": "string",
-                        "format": "uuid"
+                    "minMembersPerGroup": {
+                        "type": "string"
+                    },
+                    "finalsSize": {
+                        "type": "string"
                     }
                 },
                 "required": [
-                    "password",
-                    "token",
-                    "username"
+                    "splitClubs",
+                    "splitFavourites"
                 ]
             },
             "RequestPasswordReset": {
@@ -14469,44 +12894,6 @@
                 ],
                 "type": "string",
                 "description": "* `general` - General\n* `verify` - Verify\n* `exams` - Exams"
-            },
-            "RequestedAcount": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer",
-                        "readOnly": true
-                    },
-                    "username": {
-                        "type": "string",
-                        "maxLength": 128
-                    },
-                    "first_name": {
-                        "type": "string",
-                        "maxLength": 64
-                    },
-                    "last_name": {
-                        "type": "string",
-                        "maxLength": 64
-                    },
-                    "id_number": {
-                        "type": "string",
-                        "maxLength": 64
-                    },
-                    "email": {
-                        "type": "string",
-                        "format": "email",
-                        "maxLength": 254
-                    }
-                },
-                "required": [
-                    "email",
-                    "first_name",
-                    "id",
-                    "id_number",
-                    "last_name",
-                    "username"
-                ]
             },
             "RoleEnum": {
                 "enum": [
@@ -14562,6 +12949,9 @@
                         "maximum": 2147483647,
                         "minimum": -2147483648,
                         "nullable": true
+                    },
+                    "present": {
+                        "type": "boolean"
                     },
                     "entry_number": {
                         "type": "integer",
@@ -14630,6 +13020,44 @@
                     "score_3",
                     "score_4",
                     "score_5"
+                ]
+            },
+            "SearchResponse": {
+                "type": "object",
+                "properties": {
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SearchResult"
+                        }
+                    }
+                },
+                "required": [
+                    "results"
+                ]
+            },
+            "SearchResult": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "rank": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                },
+                "required": [
+                    "id",
+                    "rank",
+                    "title",
+                    "type"
                 ]
             },
             "SeasonEnum": {
@@ -14743,49 +13171,6 @@
                 ],
                 "type": "string",
                 "description": "* `base` - Base\n* `pro` - Pro\n* `elite` - Elite"
-            },
-            "TokenObtainPair": {
-                "type": "object",
-                "properties": {
-                    "username": {
-                        "type": "string",
-                        "writeOnly": true
-                    },
-                    "password": {
-                        "type": "string",
-                        "writeOnly": true
-                    },
-                    "access": {
-                        "type": "string",
-                        "readOnly": true
-                    },
-                    "refresh": {
-                        "type": "string",
-                        "readOnly": true
-                    }
-                },
-                "required": [
-                    "access",
-                    "password",
-                    "refresh",
-                    "username"
-                ]
-            },
-            "TokenRefresh": {
-                "type": "object",
-                "properties": {
-                    "access": {
-                        "type": "string",
-                        "readOnly": true
-                    },
-                    "refresh": {
-                        "type": "string"
-                    }
-                },
-                "required": [
-                    "access",
-                    "refresh"
-                ]
             },
             "TypeEnum": {
                 "enum": [
@@ -15024,12 +13409,34 @@
                         "readOnly": true
                     },
                     "kataresult": {
-                        "$ref": "#/components/schemas/KataResult"
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/KataResult"
+                            }
+                        ],
+                        "nullable": true
                     },
                     "kumiteresult": {
-                        "$ref": "#/components/schemas/KumiteResult"
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/KumiteResult"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "contender_1_present": {
+                        "type": "boolean"
+                    },
+                    "contender_2_present": {
+                        "type": "boolean"
                     },
                     "is_third_place": {
+                        "type": "boolean"
+                    },
+                    "team_contender_1_present": {
+                        "type": "boolean"
+                    },
+                    "team_contender_2_present": {
                         "type": "boolean"
                     },
                     "ongoing": {
@@ -15070,6 +13477,10 @@
                     },
                     "team_winner": {
                         "type": "string",
+                        "nullable": true
+                    },
+                    "group": {
+                        "type": "integer",
                         "nullable": true
                     }
                 },
@@ -15245,6 +13656,9 @@
                         "minimum": -2147483648,
                         "nullable": true
                     },
+                    "present": {
+                        "type": "boolean"
+                    },
                     "ongoing": {
                         "type": "boolean"
                     },
@@ -15401,20 +13815,10 @@
             }
         },
         "securitySchemes": {
-            "basicAuth": {
+            "jwtAuth": {
                 "type": "http",
-                "scheme": "basic"
-            },
-            "cookieAuth": {
-                "type": "apiKey",
-                "in": "cookie",
-                "name": "sessionid"
-            },
-            "tokenAuth": {
-                "type": "apiKey",
-                "in": "header",
-                "name": "Authorization",
-                "description": "Token-based authentication with required prefix \"Token\""
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
             }
         }
     }

@@ -16,10 +16,11 @@ class EventsSerializer(serializers.ModelSerializer):
     has_any_team = serializers.SerializerMethodField()
     has_any_indiv = serializers.SerializerMethodField()
     has_coach = serializers.SerializerMethodField()
+    has_draw = serializers.SerializerMethodField()
     
     class Meta:
         model = Event
-        fields = "__all__"
+        exclude = ["search_vector"]
 
     def get_individuals(self, obj):
         """Filters the members in the individuals fields based on que requesting user"""
@@ -79,6 +80,11 @@ class EventsSerializer(serializers.ModelSerializer):
     def get_has_coach(self, obj):
         disciplines = Discipline.objects.filter(event=obj, is_team=False, is_coach=True)
         if disciplines.count() > 0:
+            return True
+        return False
+
+    def get_has_draw(self, obj):
+        if obj.brackets.exists():
             return True
         return False
 
@@ -167,7 +173,12 @@ class EventRegistrationCountSerializer(serializers.ModelSerializer):
 class CreateEventSerializer(serializers.ModelSerializer):
     class Meta:
         model = Event
-        exclude = ("individuals", "rating", "created_by")
+        exclude = (
+            "individuals", 
+            "rating", 
+            "created_by", 
+            "search_vector"
+        )
     
     def validate(self, data):
         name = data.get("name")
@@ -199,7 +210,7 @@ class CreateEventSerializer(serializers.ModelSerializer):
 class UpdateEventSerializer(serializers.ModelSerializer):
     class Meta:
         model = Event
-        exclude = ("id",)
+        exclude = ("id", "search_vector")
 
 
 class GenerateDrawResponseSerializer(serializers.Serializer):
