@@ -195,6 +195,36 @@ def order_matches(pairs: list[tuple[int, int]], attempts: int = 500) -> list[tup
     return best_order
 
 
+def populate_group_bracket(bracket, registrations: list, sizes: list[int], split_clubs: bool = True):
+    groups = distribute_into_groups(registrations, sizes, split_clubs)
+
+    schedules = []
+    for number, members in enumerate(groups, start=1):
+        group = BracketGroup.objects.create(bracket=bracket, number=number)
+        persons = [reg.person for reg in members]
+        BracketGroupMember.objects.bulk_create([
+            BracketGroupMember(group=group, person=person, position=i)
+            for i, person in enumerate(persons, start=1)
+        ])
+        schedules.append((group, persons, order_matches(pick_pairings(persons))))
+
+    matches, match_number = [], 1
+    for round_number in range(1, max(len(schedule[2]) for schedule in schedules) + 1):
+        for group, persons, pairs in schedules:
+            if round_number <= len(pairs):
+                a, b = pairs[round_number - 1]
+                matches.append(Match(
+                    bracket=bracket,
+                    group=group,
+                    contender_1=persons[a],
+                    contender_2=persons[b],
+                    round_number=round_number,
+                    match_number=match_number,
+                ))
+                match_number += 1
+    Match.objects.bulk_create(matches)
+
+
 def generate_group_draw(event, config: dict) -> bool:
     """
     One Bracket per category, with its groups and all group matches.
@@ -240,33 +270,7 @@ def generate_group_draw(event, config: dict) -> bool:
                 draw_type="Liga",
             )
 
-            groups = distribute_into_groups(registrations, sizes, split_clubs)
-
-            schedules = []
-            for number, members in enumerate(groups, start=1):
-                group = BracketGroup.objects.create(bracket=bracket, number=number)
-                persons = [reg.person for reg in members]
-                BracketGroupMember.objects.bulk_create([
-                    BracketGroupMember(group=group, person=person, position=i)
-                    for i, person in enumerate(persons, start=1)
-                ])
-                schedules.append((group, persons, order_matches(pick_pairings(persons))))
-
-            matches, match_number = [], 1
-            for round_number in range(1, max(len(s[2]) for s in schedules) + 1):
-                for group, persons, pairs in schedules:
-                    if round_number <= len(pairs):
-                        a, b = pairs[round_number - 1]
-                        matches.append(Match(
-                            bracket=bracket,
-                            group=group,
-                            contender_1=persons[a],
-                            contender_2=persons[b],
-                            round_number=round_number,
-                            match_number=match_number,
-                        ))
-                        match_number += 1
-            Match.objects.bulk_create(matches)
+            populate_group_bracket(bracket, registrations, sizes, split_clubs)
 
     return True
 
