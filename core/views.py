@@ -13,7 +13,7 @@ from django.contrib.postgres.search import SearchQuery, SearchRank
 
 from .filters import NotificationsFilters, CategoriesFilters
 from core.permissions import IsAuthenticatedOrReadOnly, IsUnauthenticatedForPost, IsNationalForPostDelete, IsAdminRoleorHigher, IsPayingUserorAdminForGet, CanFilterByUserPermission, MemberValidationRequestPermissions
-from .models import Category, SignupToken, RequestedAcount, User, RequestPasswordReset, MemberValidationRequest, Notification, FeedbackData
+from .models import Category, SignupToken, RequestedAcount, User, Profile, RequestPasswordReset, MemberValidationRequest, Notification, FeedbackData
 from events.models import Event
 from registration.models import Person
 from .models import Notification, MonthlyPaymentPlan, MemberValidationRequest
@@ -499,17 +499,23 @@ class CurrentSeasonView(GenericAPIView):
 class UserDetailView(GenericAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = UserDetailSerializer
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get(self, request):
-        user = request.user
-        data = {
-            "id": user.id,
-            "username": user.username,
-            "email": user.email,
-            "role": user.role,
-            "tier": user.tier,
-        }
-        serializer = self.get_serializer(data)
+        Profile.objects.get_or_create(club=request.user)
+        serializer = self.get_serializer(request.user)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @extend_schema(request=UserDetailSerializer, responses=UserDetailSerializer)
+    def patch(self, request):
+        Profile.objects.get_or_create(club=request.user)
+        serializer = self.get_serializer(
+            request.user,
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
         return Response(serializer.data, status=status.HTTP_200_OK)
     
 

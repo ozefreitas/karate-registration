@@ -6,6 +6,8 @@ from django.utils.http import urlsafe_base64_encode
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from core.models import Profile
+
 
 class AuthenticationTests(APITestCase):
     def setUp(self):
@@ -126,3 +128,21 @@ class AuthenticationTests(APITestCase):
             format="json",
         )
         self.assertEqual(login_response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_me_creates_profile_for_existing_user_without_one(self):
+        Profile.objects.filter(club=self.user).delete()
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.get("/me/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(Profile.objects.filter(club=self.user).exists())
+        self.assertEqual(response.data["username"], self.user.username)
+
+    def test_new_users_get_a_profile(self):
+        user = get_user_model().objects.create_user(
+            username="profile-signal-test",
+            password="test-password-123",
+        )
+
+        self.assertTrue(Profile.objects.filter(club=user).exists())
