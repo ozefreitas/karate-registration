@@ -21,6 +21,8 @@ from .utils.draw_utils import (
     DEFAULT_MAX_GROUP_SIZE,
     DEFAULT_MIN_GROUP_SIZE,
     compute_group_sizes,
+    generate_group_draw,
+    generate_torneio_draw,
     populate_group_bracket,
     seed_registrations_by_club,
 )
@@ -47,6 +49,35 @@ def get_dorsal(person, dorsals):
         dorsal = dorsals.get(person.id)
         return str(dorsal).zfill(3) if dorsal is not None else None
 
+
+def _merge_category_bound(first, second, *, take_max):
+    if first in (None, "") or second in (None, ""):
+        return None
+    return (max if take_max else min)((first, second), key=float)
+
+
+def _merged_category_constraints(first, second):
+    return {
+        "min_age": first.min_age,
+        "max_age": first.max_age,
+        "gender": first.gender,
+        "min_grad": _merge_category_bound(
+            first.min_grad, second.min_grad, take_max=True
+        ),
+        "max_grad": _merge_category_bound(
+            first.max_grad, second.max_grad, take_max=False
+        ),
+        "min_weight": _merge_category_bound(
+            first.min_weight, second.min_weight, take_max=False
+        ),
+        "max_weight": _merge_category_bound(
+            first.max_weight, second.max_weight, take_max=True
+        ),
+        "max_athletes": _merge_category_bound(
+            first.max_athletes, second.max_athletes, take_max=True
+        ),
+    }
+
 class BracketViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
     queryset=Bracket.objects.all()
     serializer_class=serializers.BracketSerializer
@@ -58,6 +89,19 @@ class BracketViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
         "create": serializers.CreateBracketSerializer,
     }
 
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        role = getattr(self.request.user, "role", None)
+        is_admin = role in [
+            "main_admin",
+            "single_admin",
+            "superuser",
+            "technician",
+        ]
+        if not is_admin or self.request.method not in ["GET", "HEAD", "OPTIONS"]:
+            queryset = queryset.filter(is_merge_archived=False)
+        return queryset
+
     @extend_schema(responses=CompactPersonSerializer(many=True))
     @action(detail=True, methods=["get"], url_path="persons")
     def persons(self, request, pk=None):
@@ -66,6 +110,7 @@ class BracketViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
         persons = Person.objects.filter(
             disciplinemember__category=bracket.category,
             disciplinemember__discipline=bracket.discipline,
+            disciplinemember__is_merge_source=bracket.is_merge_archived,
         )
 
         serializer = CompactPersonSerializer(persons, many=True)
@@ -96,6 +141,11 @@ class BracketViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
     )
     def generate_bracket_draw(self, request, pk=None):
         bracket = self.get_object()
+        if bracket.is_merge_archived:
+            return Response(
+                {"message": "Este escalão foi arquivado após uma fusão."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         category = bracket.category
         discipline = bracket.discipline
         bracket_draw_type = bracket.draw_type
@@ -631,17 +681,188 @@ class BracketViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
     def merge_bracket(self, request, pk=None):
         bracket = self.get_object()
         bracket_category = bracket.category
-        
+
         serializer = serializers.MergeBracketSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         name = serializer.validated_data["name"]
-        category = Category.objects.get(id=serializer.validated_data["category_id"])
+        if bracket.discipline.is_team:
+            return Response(
+                {"error": "A fusão de escalões de equipas não é suportada."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        category = bracket.discipline.categories.filter(
+            id=serializer.validated_data["category_id"]
+        ).first()
         if category is None:
-            return Response({"error": ""}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"error": "O escalão selecionado não pertence a esta modalidade."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if category.pk == bracket_category.pk:
+            return Response(
+                {"error": "Selecione um escalão diferente do escalão atual."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if bracket.is_merge_archived:
+            return Response(
+                {"error": "Um escalão arquivado não pode ser fundido novamente."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if bracket.discipline.hidden_categories.filter(pk=category.pk).exists():
+            return Response(
+                {"error": "O escalão selecionado já foi fundido anteriormente."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if (
+            category.min_age != bracket_category.min_age
+            or category.max_age != bracket_category.max_age
+        ):
+            return Response(
+                {
+                    "error": (
+                        "Só é possível fundir escalões com os mesmos limites de idade."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if category.gender != bracket_category.gender:
+            return Response(
+                {"error": "Só é possível fundir escalões do mesmo género."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if bracket.draw_type not in ["Liga", "Misto", "Torneio/Finais"]:
+            return Response(
+                {"error": "O sorteio atual não permite a fusão de escalões."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
+        merged_constraints = _merged_category_constraints(
+            bracket_category, category
+        )
+        merged_bracket_name = (
+            f"{bracket.discipline.name} {name} {bracket_category.gender}"
+        )
+        if merged_constraints["min_weight"] is not None:
+            merged_bracket_name += f" +{merged_constraints['min_weight']}kg"
+        elif merged_constraints["max_weight"] is not None:
+            merged_bracket_name += f" -{merged_constraints['max_weight']}kg"
+        if len(merged_bracket_name) > 100:
+            return Response(
+                {
+                    "error": (
+                        "O nome é demasiado longo para criar o novo sorteio."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
-        return Response({"message": "Escalões fundidos com sucesso!"}, status=status.HTTP_200_OK)
+        minimum_registrations = 3 if bracket.draw_type == "Liga" else 2
+        should_be_public = bracket.public or Bracket.objects.filter(
+            event=bracket.event,
+            discipline=bracket.discipline,
+            category=category,
+            is_merge_archived=False,
+            public=True,
+        ).exists()
+
+        with transaction.atomic():
+            registrations = list(
+                DisciplineMember.objects.filter(
+                    discipline=bracket.discipline,
+                    category_id__in=[bracket_category.pk, category.pk],
+                    is_merge_source=False,
+                )
+                .select_for_update()
+                .select_related("person__club")
+                .order_by("id")
+            )
+            if len(registrations) < minimum_registrations:
+                return Response(
+                    {
+                        "error": (
+                            "Não existem inscrições suficientes para gerar o novo sorteio."
+                        )
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            merged_category = Category.objects.create(
+                name=name,
+                **merged_constraints,
+            )
+            bracket.discipline.categories.add(merged_category)
+            bracket.discipline.hidden_categories.add(
+                bracket_category,
+                category,
+            )
+            registration_ids = [registration.pk for registration in registrations]
+            DisciplineMember.objects.filter(
+                pk__in=registration_ids
+            ).update(is_merge_source=True)
+            DisciplineMember.objects.bulk_create(
+                [
+                    DisciplineMember(
+                        discipline_id=registration.discipline_id,
+                        person_id=registration.person_id,
+                        category=merged_category,
+                        added_at=registration.added_at,
+                        merged_from=registration,
+                    )
+                    for registration in registrations
+                ]
+            )
+
+            draw_config = {
+                "disciplineId": bracket.discipline_id,
+                "splitClubs": serializer.validated_data.get("splitClubs", True),
+                "splitFavourites": serializer.validated_data.get("splitFavourites", False),
+            }
+            if bracket.draw_type == "Liga":
+                generate_group_draw(
+                    bracket.event,
+                    draw_config,
+                    categories=[merged_category],
+                )
+            else:
+                if bracket.draw_type == "Misto":
+                    scoring_round = bracket.scoring_rounds.filter(
+                        is_final=True
+                    ).first()
+                    if scoring_round:
+                        finals_size = scoring_round.entries.count()
+                        if finals_size:
+                            draw_config["finalsSize"] = str(finals_size)
+
+                generate_torneio_draw(
+                    bracket.event,
+                    draw_config,
+                    misto=bracket.draw_type == "Misto",
+                    categories=[merged_category],
+                )
+            merged_bracket = Bracket.objects.get(
+                event=bracket.event,
+                discipline=bracket.discipline,
+                category=merged_category,
+            )
+            if should_be_public:
+                merged_bracket.public = True
+                merged_bracket.save(update_fields=["public"])
+            Bracket.objects.filter(
+                event=bracket.event,
+                discipline=bracket.discipline,
+                category_id__in=[bracket_category.pk, category.pk],
+                is_merge_archived=False,
+            ).update(
+                is_merge_archived=True,
+                merged_into=merged_bracket,
+            )
+
+        return Response(
+            {"message": "Escalões fundidos com sucesso!"},
+            status=status.HTTP_200_OK,
+        )
     
     @action(
         detail=True,
@@ -898,6 +1119,19 @@ class MatchViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
         "partial_update": serializers.UpdateMatchSerializer
     }
 
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        role = getattr(self.request.user, "role", None)
+        is_admin = role in [
+            "main_admin",
+            "single_admin",
+            "superuser",
+            "technician",
+        ]
+        if not is_admin or self.request.method not in ["GET", "HEAD", "OPTIONS"]:
+            queryset = queryset.filter(bracket__is_merge_archived=False)
+        return queryset
+
     def get_serializer_context(self):
         context = super().get_serializer_context()
         bracket_id = self.request.query_params.get("bracket")
@@ -1060,6 +1294,21 @@ class ScoringEntryViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
         "update": serializers.UpdateScoringEntrySerializer,
         "partial_update": serializers.UpdateScoringEntrySerializer
     }
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        role = getattr(self.request.user, "role", None)
+        is_admin = role in [
+            "main_admin",
+            "single_admin",
+            "superuser",
+            "technician",
+        ]
+        if not is_admin or self.request.method not in ["GET", "HEAD", "OPTIONS"]:
+            queryset = queryset.filter(
+                scoring_round__bracket__is_merge_archived=False
+            )
+        return queryset
 
     def get_serializer_context(self):
         context = super().get_serializer_context()

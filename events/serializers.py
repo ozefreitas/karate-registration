@@ -61,7 +61,10 @@ class EventsSerializer(serializers.ModelSerializer):
         disciplines = Discipline.objects.filter(event=obj)
         for discipline in disciplines:
             if not discipline.is_coach:
-                number += discipline.individuals.count()
+                number += DisciplineMember.objects.filter(
+                    discipline=discipline,
+                    is_merge_source=False,
+                ).count()
                 number += discipline.teams.count()
         return number
     
@@ -138,7 +141,10 @@ class CompactEventsSerializer(serializers.ModelSerializer):
         disciplines = Discipline.objects.filter(event=obj)
         for discipline in disciplines:
             if not discipline.is_coach:
-                number += discipline.individuals.count()
+                number += DisciplineMember.objects.filter(
+                    discipline=discipline,
+                    is_merge_source=False,
+                ).count()
                 number += discipline.teams.count()
         return number
 
@@ -159,7 +165,10 @@ class EventRegistrationCountSerializer(serializers.ModelSerializer):
         disciplines = Discipline.objects.filter(event=obj)
         for discipline in disciplines:
             if not discipline.is_coach:
-                number += discipline.individuals.count()
+                number += DisciplineMember.objects.filter(
+                    discipline=discipline,
+                    is_merge_source=False,
+                ).count()
         return number
 
     def get_name(self, obj):
@@ -238,17 +247,57 @@ class DisciplineMemberSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = DisciplineMember
-        fields = ["person", "added_at", "category"]
+        fields = ["id", "person", "added_at", "category", "is_merge_source"]
+        read_only_fields = ["is_merge_source"]
 
 
 class DisciplinesSerializer(serializers.ModelSerializer):
     individuals = serializers.SerializerMethodField()
     teams = serializers.SerializerMethodField()
-    categories = core.serializers.categories.CategorySerializer(many=True)
+    categories = serializers.SerializerMethodField()
+    hidden_category_ids = serializers.SerializerMethodField()
     
     class Meta:
         model = Discipline
-        fields = "__all__"
+        fields = [
+            "id",
+            "event",
+            "name",
+            "is_team",
+            "is_coach",
+            "individuals",
+            "teams",
+            "categories",
+            "hidden_category_ids",
+        ]
+
+    @extend_schema_field(
+        core.serializers.categories.CategorySerializer(many=True)
+    )
+    def get_categories(self, obj):
+        user = self.context["request"].user
+        categories = obj.categories.all()
+        if getattr(user, "role", None) in ["free_club", "subed_club"]:
+            categories = categories.exclude(
+                pk__in=obj.hidden_categories.values("pk")
+            )
+        return core.serializers.categories.CategorySerializer(
+            categories, many=True
+        ).data
+
+    @extend_schema_field(
+        serializers.ListField(child=serializers.IntegerField())
+    )
+    def get_hidden_category_ids(self, obj):
+        user = self.context["request"].user
+        if getattr(user, "role", None) not in [
+            "main_admin",
+            "superuser",
+            "single_admin",
+            "technician",
+        ]:
+            return []
+        return list(obj.hidden_categories.values_list("id", flat=True))
 
     @extend_schema_field(DisciplineMemberSerializer(many=True))
     def get_individuals(self, obj):
@@ -262,9 +311,9 @@ class DisciplinesSerializer(serializers.ModelSerializer):
         qs = DisciplineMember.objects.filter(discipline=obj)
 
         if user.role in ['free_club', 'subed_club'] and not all_registry:
-            qs = qs.filter(person__club=user)
+            qs = qs.filter(person__club=user, is_merge_source=False)
         elif user.role in ['free_club', 'subed_club'] and all_registry:
-            qs = qs.order_by('person__club__username', 'person__first_name', 'person__last_name')
+            qs = qs.filter(is_merge_source=False)
 
         elif user.role not in ['main_admin', 'superuser', 'single_admin']:
             return []
@@ -328,13 +377,13 @@ class DisciplinesCompactSerializer(serializers.ModelSerializer):
 class CreateDisciplineSerializer(serializers.ModelSerializer):
     class Meta:
         model = Discipline
-        exclude = ["individuals", "teams", ]
+        exclude = ["individuals", "teams", "hidden_categories"]
 
 
 class UpdateDisciplineSerializer(serializers.ModelSerializer):
     class Meta:
         model = Discipline
-        exclude = ["id", ]
+        exclude = ["id", "hidden_categories"]
 
 
 class AddMemberSerializer(serializers.Serializer):

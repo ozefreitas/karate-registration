@@ -85,12 +85,18 @@ class Discipline(models.Model):
         related_name='event_categories', 
         blank=True
     )
+    hidden_categories = models.ManyToManyField(
+        "core.Category",
+        related_name="hidden_in_disciplines",
+        blank=True,
+    )
 
     def add_member(self, person, category):
         DisciplineMember.objects.get_or_create(
             discipline=self,
             person=person,
-            category=category
+            category=category,
+            is_merge_source=False,
         )
     
     def add_team(self, team):
@@ -119,9 +125,23 @@ class DisciplineMember(models.Model):
     person = models.ForeignKey("registration.Person", on_delete=models.CASCADE)
     category = models.ForeignKey("core.Category", on_delete=models.CASCADE, null=True, blank=True)
     added_at = models.DateTimeField(default=timezone.now)
+    is_merge_source = models.BooleanField(default=False)
+    merged_from = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="merged_copies",
+    )
 
     class Meta:
-        unique_together = ('discipline', 'person')
+        constraints = [
+            models.UniqueConstraint(
+                fields=["discipline", "person"],
+                condition=models.Q(is_merge_source=False),
+                name="unique_active_discipline_member",
+            )
+        ]
 
     def __str__(self):
         return '{} - {} -> {} {}'.format(self.discipline.event.name, self.discipline.name, self.person.first_name, self.person.last_name)

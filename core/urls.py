@@ -34,6 +34,8 @@ urlpatterns = [
     path('current_season/', views.CurrentSeasonView.as_view(), name="current-season"),
     path('me/', views.UserDetailView.as_view(), name="user-detail"),
     path('logout/', views.LogoutView.as_view(), name="user-logout"),
+    path('users/children/', views.UserChildrenView.as_view(), name="user-children"),
+    path('users/children/<int:pk>/', views.UserChildDetailView.as_view(), name="user-child-detail"),
     path('users/', views.UsersView.as_view(), name="users"),
 
     path('club_notifications/', views.NotificationsView.as_view(), name="notifications"),
