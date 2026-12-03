@@ -12,14 +12,27 @@ from django.shortcuts import get_object_or_404
 from django.contrib.postgres.search import SearchQuery, SearchRank
 
 from .filters import NotificationsFilters, CategoriesFilters
-from core.permissions import IsAuthenticatedOrReadOnly, IsUnauthenticatedForPost, IsNationalForPostDelete, IsAdminRoleorHigher, IsPayingUserorAdminForGet, CanFilterByUserPermission, MemberValidationRequestPermissions
+from core.permissions import (
+    IsAdminRoleorHigher,
+    IsAuthenticatedOrReadOnly,
+    IsMainAdminForChildChanges,
+    IsNationalForPostDelete,
+    IsPayingUserorAdminForGet,
+    IsUnauthenticatedForPost,
+    CanFilterByUserPermission,
+    MemberValidationRequestPermissions,
+)
 from .models import Category, SignupToken, RequestedAcount, User, Profile, RequestPasswordReset, MemberValidationRequest, Notification, FeedbackData
 from events.models import Event
 from registration.models import Person
 from .models import Notification, MonthlyPaymentPlan, MemberValidationRequest
 from core.serializers import base as BaseSerializers
 from core.serializers.categories import CategorySerializer, CreateCategorySerializer, CompactCategorySerializer
-from core.serializers.users import UsersSerializer, UserDetailSerializer
+from core.serializers.users import (
+    ChildAccountUpdateSerializer,
+    UserDetailSerializer,
+    UsersSerializer,
+)
 from .throttles import PasswordChangeThrottle
 
 from rest_framework.generics import GenericAPIView
@@ -578,6 +591,66 @@ class UsersView(GenericAPIView):
         queryset = User.objects.filter(role__in=["free_club", "subed_club"])
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
+
+
+@extend_schema(
+    description="Lists the direct child accounts of the authenticated admin-like user.",
+    responses=UsersSerializer(many=True),
+)
+class UserChildrenView(GenericAPIView):
+    permission_classes = [IsAuthenticated, IsAdminRoleorHigher]
+    serializer_class = UsersSerializer
+
+    def get(self, request):
+        children = request.user.children.order_by("username")
+        serializer = self.get_serializer(children, many=True)
+        return Response(serializer.data)
+
+
+@extend_schema(
+    description="Returns profile details for one of the authenticated user's child accounts.",
+    responses=UserDetailSerializer,
+)
+class UserChildDetailView(GenericAPIView):
+    permission_classes = [IsAuthenticated, IsMainAdminForChildChanges]
+    serializer_class = UserDetailSerializer
+
+    def get(self, request, pk):
+        child = get_object_or_404(
+            request.user.children,
+            pk=pk,
+        )
+        Profile.objects.get_or_create(club=child)
+        serializer = self.get_serializer(child)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @extend_schema(
+        request=ChildAccountUpdateSerializer,
+        responses=UserDetailSerializer,
+    )
+    def patch(self, request, pk):
+        child = get_object_or_404(request.user.children, pk=pk)
+        Profile.objects.get_or_create(club=child)
+        serializer = ChildAccountUpdateSerializer(
+            child,
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+        child = serializer.save()
+        return Response(
+            UserDetailSerializer(
+                child,
+                context=self.get_serializer_context(),
+            ).data,
+            status=status.HTTP_200_OK,
+        )
+
+    @extend_schema(responses={204: None})
+    def delete(self, request, pk):
+        child = get_object_or_404(request.user.children, pk=pk)
+        child.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 ###############

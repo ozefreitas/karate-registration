@@ -225,7 +225,7 @@ def populate_group_bracket(bracket, registrations: list, sizes: list[int], split
     Match.objects.bulk_create(matches)
 
 
-def generate_group_draw(event, config: dict) -> bool:
+def generate_group_draw(event, config: dict, categories=None) -> bool:
     """
     One Bracket per category, with its groups and all group matches.
 
@@ -244,10 +244,18 @@ def generate_group_draw(event, config: dict) -> bool:
     max_size = int(config.get("maxMembersPerGroup", DEFAULT_MAX_GROUP_SIZE))
 
     with transaction.atomic():
-        for category in discipline.categories.all():
+        target_categories = (
+            categories
+            if categories is not None
+            else discipline.categories.exclude(
+                pk__in=discipline.hidden_categories.values("pk")
+            )
+        )
+        for category in target_categories:
             registrations = list(
                 DisciplineMember.objects
                 .filter(category=category, discipline=discipline)
+                .filter(is_merge_source=False)
                 .select_related("person__club")
                 .order_by("id")
             )
@@ -275,7 +283,12 @@ def generate_group_draw(event, config: dict) -> bool:
     return True
 
 
-def generate_torneio_draw(event: str, config: dict = None, misto: bool = False) -> bool:
+def generate_torneio_draw(
+    event: str,
+    config: dict = None,
+    misto: bool = False,
+    categories=None,
+) -> bool:
     """_summary_
 
     Args:
@@ -296,7 +309,14 @@ def generate_torneio_draw(event: str, config: dict = None, misto: bool = False) 
     if misto and finals_size:
         will_go_to_scoring = True
             
-    for category in discipline.categories.all():
+    target_categories = (
+        categories
+        if categories is not None
+        else discipline.categories.exclude(
+            pk__in=discipline.hidden_categories.values("pk")
+        )
+    )
+    for category in target_categories:
         
         if discipline.is_team:
             # Retrieves all teams for the current category
@@ -309,7 +329,8 @@ def generate_torneio_draw(event: str, config: dict = None, misto: bool = False) 
             # Retrieves all registrations for the current category
             category_registrations = DisciplineMember.objects.filter(
                 category=category,
-                discipline=discipline
+                discipline=discipline,
+                is_merge_source=False,
             ).order_by("id")
 
         if split_clubs:

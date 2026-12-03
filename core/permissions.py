@@ -89,6 +89,23 @@ class IsAdminRoleorHigher(BasePermission):
                                                                             or request.user.role == 'single_admin'))
     
 
+class IsMainAdminForChildChanges(BasePermission):
+    """Allows admin-like users to read children and only main admins to change them."""
+    def has_permission(self, request, view):
+        if not request.user or not request.user.is_authenticated:
+            return False
+        if request.method in SAFE_METHODS:
+            return getattr(request.user, "role", None) in [
+                "main_admin",
+                "single_admin",
+                "superuser",
+            ]
+        return (
+            request.method in ["PATCH", "DELETE"]
+            and getattr(request.user, "role", None) == "main_admin"
+        )
+
+
 class IsAdminRoleorHigherForGET(BasePermission):
     """Allows access to a GET request if the user has an admin like role or higher"""
     def has_permission(self, request, view):

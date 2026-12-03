@@ -283,7 +283,8 @@ class EventViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
 
             for discipline in disciplines:
                 members_qs = DisciplineMember.objects.filter(
-                    discipline=discipline
+                    discipline=discipline,
+                    is_merge_source=False,
                 ).select_related("person", "person__club", "category")
 
                 for dm in members_qs:
@@ -447,7 +448,11 @@ class EventViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
 
         stats = (
             DisciplineMember.objects
-            .filter(discipline__event=event, category__isnull=False)
+            .filter(
+                discipline__event=event,
+                category__isnull=False,
+                is_merge_source=False,
+            )
             .values(
                 "discipline__id",
                 "discipline__name",
@@ -549,7 +554,8 @@ class EventViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
                 # individual registrations
                 registrations = DisciplineMember.objects.filter(
                     category=category,
-                    discipline=discipline
+                    discipline=discipline,
+                    is_merge_source=False,
                 )
                 for reg in registrations:
                     all_persons.add(reg.person)
@@ -773,13 +779,17 @@ class DisciplineViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
                 discipline.add_member(member, None)
                 return Response({"message": "Treinador(es) adicionado(s) a este Evento."}, status=status.HTTP_200_OK)
         
+        available_categories = discipline.categories.exclude(
+            pk__in=discipline.hidden_categories.values("pk")
+        )
         if chosen_category is not None and chosen_category != "":
-            categories = discipline.categories.filter(id=chosen_category)
+            categories = available_categories.filter(id=chosen_category)
         else:
-            categories = discipline.categories.filter(gender=member.gender, 
-                                                    min_age__lte=event_age, 
-                                                    max_age__gte=event_age
-                                                    )
+            categories = available_categories.filter(
+                gender=member.gender,
+                min_age__lte=event_age,
+                max_age__gte=event_age,
+            )
 
         if list(categories) == []:
             return Response({"error": "Não existem Escalões que satisfaçam este(s) Membro(s)."}, status=status.HTTP_400_BAD_REQUEST)
@@ -877,7 +887,11 @@ class DisciplineViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
 
         try:
             member = Person.objects.get(id=member_id)
-            discipline.individuals.remove(member)
+            DisciplineMember.objects.filter(
+                discipline=discipline,
+                person=member,
+                is_merge_source=False,
+            ).delete()
 
             if discipline.is_coach:
                 return Response({"message": "Treinador removido."}, status=status.HTTP_200_OK)
@@ -897,10 +911,15 @@ class DisciplineViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
                     status=status.HTTP_200_OK
                 )
         try:
-            individuals_count = discipline.individuals.filter(club=request.user).count()
+            individuals_count = DisciplineMember.objects.filter(
+                discipline=discipline,
+                person__club=request.user,
+                is_merge_source=False,
+            ).count()
             DisciplineMember.objects.filter(
                 discipline=discipline,
-                person__club=request.user
+                person__club=request.user,
+                is_merge_source=False,
             ).delete()
         except DisciplineMember.DoesNotExist:
             return Response({"error": "Ocorreu um erro ao remover todos os Atletas desta Modalidade."}, status=status.HTTP_404_NOT_FOUND)

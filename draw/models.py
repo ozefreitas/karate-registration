@@ -23,6 +23,14 @@ class Bracket(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     officialized_at = models.DateTimeField(null=True, blank=True)
     public = models.BooleanField("Disponível", default=False)
+    is_merge_archived = models.BooleanField(default=False)
+    merged_into = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="merged_from_brackets",
+    )
 
     def __str__(self):
         return f'{self.name} - {self.event.name} {self.event.season}'

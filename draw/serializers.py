@@ -15,6 +15,7 @@ class BracketSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.Bracket
         fields = "__all__"
+        read_only_fields = ("is_merge_archived", "merged_into")
     
     def get_is_team(self, obj):
         return obj.discipline.is_team
@@ -26,6 +27,7 @@ class BracketSerializer(serializers.ModelSerializer):
         return DisciplineMember.objects.filter(
             discipline=obj.discipline,
             category=obj.category,
+            is_merge_source=obj.is_merge_archived,
         ).values("person_id").distinct().count()
 
     def get_team_count(self, obj):
@@ -58,11 +60,14 @@ class CreateBracketSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.Bracket
         fields = "__all__"
+        read_only_fields = ("is_merge_archived", "merged_into")
 
 
 class MergeBracketSerializer(serializers.Serializer):
-    name = serializers.CharField(max_length=255)
+    name = serializers.CharField(max_length=100)
     category_id = serializers.IntegerField()
+    splitClubs = serializers.BooleanField()
+    splitFavourites = serializers.BooleanField()
 
 
 class ReGenBracketDrawSerializer(serializers.Serializer):
@@ -83,6 +88,15 @@ class ReGenBracketDrawSerializer(serializers.Serializer):
     maxMembersPerGroup = serializers.CharField(required=False, allow_blank=True)
     minMembersPerGroup = serializers.CharField(required=False, allow_blank=True)
     finalsSize = serializers.CharField(required=False, allow_blank=True)
+
+
+class ExportBracketDrawSerializer(serializers.Serializer):
+    download_type = serializers.ChoiceField(
+        choices=("matches", "listing"),
+        required=False,
+        default="matches",
+        help_text="Exportar as partidas dos grupos ou a listagem dos membros.",
+    )
 
 
 class KataResultSerializer(serializers.ModelSerializer):

@@ -403,7 +403,11 @@ class NotInEventPersonsSerializer(serializers.ModelSerializer):
         except Discipline.DoesNotExist:
             raise serializers.ValidationError("Discipline does not exist.")
 
-        categories = list(discipline.categories.all())
+        categories = list(
+            discipline.categories.exclude(
+                pk__in=discipline.hidden_categories.values("pk")
+            )
+        )
         if categories == []:
             return None
         

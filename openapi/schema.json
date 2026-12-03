@@ -8220,6 +8220,168 @@
                 }
             }
         },
+        "/users/children/": {
+            "get": {
+                "operationId": "users_children_list",
+                "description": "Lists the direct child accounts of the authenticated admin-like user.",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "A page number within the paginated result set.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page_size",
+                        "required": false,
+                        "in": "query",
+                        "description": "Number of results to return per page.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "tags": [
+                    "users"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedUsersList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/users/children/{id}/": {
+            "get": {
+                "operationId": "users_children_retrieve",
+                "description": "Returns profile details for one of the authenticated user's child accounts.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "users"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "users_children_partial_update",
+                "description": "Returns profile details for one of the authenticated user's child accounts.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "users"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedChildAccountUpdate"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedChildAccountUpdate"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedChildAccountUpdate"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "users_children_destroy",
+                "description": "Returns profile details for one of the authenticated user's child accounts.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "users"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
         "/users/members/": {
             "get": {
                 "operationId": "users_members_list",
@@ -8468,6 +8630,10 @@
                         "type": "boolean",
                         "title": "Disponível"
                     },
+                    "is_merge_archived": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
                     "event": {
                         "type": "string",
                         "title": "Evento"
@@ -8475,6 +8641,11 @@
                     "discipline": {
                         "type": "integer",
                         "title": "Modalidade"
+                    },
+                    "merged_into": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
                     }
                 },
                 "required": [
@@ -8485,7 +8656,9 @@
                     "event",
                     "has_only_scoring_rounds",
                     "id",
+                    "is_merge_archived",
                     "is_team",
+                    "merged_into",
                     "name",
                     "team_count"
                 ]
@@ -8967,6 +9140,13 @@
                         "type": "string",
                         "title": "Prova",
                         "maxLength": 100
+                    },
+                    "is_merge_archived": {
+                        "type": "boolean"
+                    },
+                    "merged_into": {
+                        "type": "integer",
+                        "nullable": true
                     }
                 },
                 "required": [
@@ -9365,6 +9545,10 @@
                         "type": "boolean",
                         "title": "Disponível"
                     },
+                    "is_merge_archived": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
                     "event": {
                         "type": "string",
                         "title": "Evento"
@@ -9376,6 +9560,11 @@
                     "category": {
                         "type": "integer",
                         "title": "Escalão"
+                    },
+                    "merged_into": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
                     }
                 },
                 "required": [
@@ -9384,6 +9573,8 @@
                     "discipline",
                     "event",
                     "id",
+                    "is_merge_archived",
+                    "merged_into",
                     "name"
                 ]
             },
@@ -10093,6 +10284,10 @@
             "DisciplineMember": {
                 "type": "object",
                 "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
                     "person": {
                         "$ref": "#/components/schemas/CompactCategorizedPersons"
                     },
@@ -10102,10 +10297,16 @@
                     },
                     "category": {
                         "$ref": "#/components/schemas/NameCategory"
+                    },
+                    "is_merge_source": {
+                        "type": "boolean",
+                        "readOnly": true
                     }
                 },
                 "required": [
                     "category",
+                    "id",
+                    "is_merge_source",
                     "person"
                 ]
             },
@@ -10115,6 +10316,20 @@
                     "id": {
                         "type": "integer",
                         "readOnly": true
+                    },
+                    "event": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "Nome",
+                        "maxLength": 100
+                    },
+                    "is_team": {
+                        "type": "boolean"
+                    },
+                    "is_coach": {
+                        "type": "boolean"
                     },
                     "individuals": {
                         "type": "array",
@@ -10131,26 +10346,21 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/Category"
-                        }
+                        },
+                        "readOnly": true
                     },
-                    "name": {
-                        "type": "string",
-                        "title": "Nome",
-                        "maxLength": 100
-                    },
-                    "is_team": {
-                        "type": "boolean"
-                    },
-                    "is_coach": {
-                        "type": "boolean"
-                    },
-                    "event": {
-                        "type": "string"
+                    "hidden_category_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "readOnly": true
                     }
                 },
                 "required": [
                     "categories",
                     "event",
+                    "hidden_category_ids",
                     "id",
                     "individuals",
                     "name",
@@ -11908,6 +12118,10 @@
                         "type": "boolean",
                         "title": "Disponível"
                     },
+                    "is_merge_archived": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
                     "event": {
                         "type": "string",
                         "title": "Evento"
@@ -11915,6 +12129,11 @@
                     "discipline": {
                         "type": "integer",
                         "title": "Modalidade"
+                    },
+                    "merged_into": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
                     }
                 }
             },
@@ -12005,6 +12224,56 @@
                     }
                 }
             },
+            "PatchedChildAccountUpdate": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "username": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "role": {
+                        "$ref": "#/components/schemas/RoleEnum"
+                    },
+                    "tier": {
+                        "$ref": "#/components/schemas/TierEnum"
+                    },
+                    "first_name": {
+                        "type": "string"
+                    },
+                    "last_name": {
+                        "type": "string"
+                    },
+                    "profile_image": {
+                        "type": "string",
+                        "format": "uri"
+                    },
+                    "contact": {
+                        "type": "integer"
+                    },
+                    "bio": {
+                        "type": "string"
+                    },
+                    "email_contact": {
+                        "type": "string",
+                        "format": "email",
+                        "nullable": true
+                    },
+                    "cellphone_number": {
+                        "type": "integer"
+                    },
+                    "address": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
+            },
             "PatchedClassifications": {
                 "type": "object",
                 "properties": {
@@ -12059,6 +12328,20 @@
                         "type": "integer",
                         "readOnly": true
                     },
+                    "event": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "Nome",
+                        "maxLength": 100
+                    },
+                    "is_team": {
+                        "type": "boolean"
+                    },
+                    "is_coach": {
+                        "type": "boolean"
+                    },
                     "individuals": {
                         "type": "array",
                         "items": {
@@ -12074,21 +12357,15 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/Category"
-                        }
+                        },
+                        "readOnly": true
                     },
-                    "name": {
-                        "type": "string",
-                        "title": "Nome",
-                        "maxLength": 100
-                    },
-                    "is_team": {
-                        "type": "boolean"
-                    },
-                    "is_coach": {
-                        "type": "boolean"
-                    },
-                    "event": {
-                        "type": "string"
+                    "hidden_category_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "readOnly": true
                     }
                 }
             },

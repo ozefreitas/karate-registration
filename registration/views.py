@@ -480,6 +480,13 @@ class ClassificationsViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
     serializer_classes = {
         "create": registration_serializers.CreateClassificationsSerializer,
     }
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        role = getattr(self.request.user, "role", None)
+        if role not in ["main_admin", "single_admin", "superuser", "technician"]:
+            queryset = queryset.filter(bracket__is_merge_archived=False)
+        return queryset
     
     @action(detail=False, methods=["get"], url_path="last_comp_quali")
     def last_comp_quali(self, request):
@@ -488,7 +495,14 @@ class ClassificationsViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
         if last_competition is None:
             return Response([])
 
-        last_comp_quali = Classification.objects.filter(bracket__event=last_competition.id)
+        last_comp_quali = Classification.objects.filter(
+            bracket__event=last_competition.id
+        )
+        role = getattr(request.user, "role", None)
+        if role not in ["main_admin", "single_admin", "superuser", "technician"]:
+            last_comp_quali = last_comp_quali.filter(
+                bracket__is_merge_archived=False
+            )
         serialized_data = registration_serializers.ClassificationsSerializer(last_comp_quali, many=True)
 
         # Group by bracket id
