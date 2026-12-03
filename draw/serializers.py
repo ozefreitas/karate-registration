@@ -90,6 +90,15 @@ class ReGenBracketDrawSerializer(serializers.Serializer):
     finalsSize = serializers.CharField(required=False, allow_blank=True)
 
 
+class ExportBracketDrawSerializer(serializers.Serializer):
+    download_type = serializers.ChoiceField(
+        choices=("matches", "listing"),
+        required=False,
+        default="matches",
+        help_text="Exportar as partidas dos grupos ou a listagem dos membros.",
+    )
+
+
 class KataResultSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.KataResult

@@ -443,6 +443,7 @@ class BracketViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
                     status=status.HTTP_200_OK
                 )
 
+    @extend_schema(parameters=[serializers.ExportBracketDrawSerializer])
     @action(
         detail=True, 
         methods=["get"], 
@@ -451,6 +452,24 @@ class BracketViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
     )
     def export_bracket_draw(self, request, pk=None):
         bracket = self.get_object()
+        export_serializer = serializers.ExportBracketDrawSerializer(
+            data=request.query_params
+        )
+        export_serializer.is_valid(raise_exception=True)
+        download_type = export_serializer.validated_data["download_type"]
+        has_groups = bracket.groups.exists()
+        if download_type == "listing" and (
+            bracket.draw_type != "Liga" or not has_groups
+        ):
+            return Response(
+                {
+                    "download_type": [
+                        "A listagem só está disponível para escalões Liga com grupos."
+                    ]
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         event = bracket.event
         discipline = bracket.discipline
         is_team = discipline.is_team
@@ -483,7 +502,7 @@ class BracketViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
         row = 1
         matches = Match.objects.none()
 
-        if bracket.groups.exists():
+        if has_groups:
             matches = Match.objects.filter(
                 bracket=bracket,
                 group__isnull=False,
@@ -499,55 +518,78 @@ class BracketViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
                 ws.cell(row=row, column=1, value=f"Grupo {group.number}").font = bold
                 row += 1
 
-                group_matches = group.matches.select_related(
-                    "contender_1__club",
-                    "contender_2__club",
-                ).order_by("match_number")
-
-                for match in group_matches:
-                    if match.contender_1:
+                if download_type == "listing":
+                    group_members = group.members.select_related(
+                        "person__club"
+                    ).order_by("position")
+                    for member in group_members:
+                        person = member.person
                         ws.cell(
                             row=row,
                             column=1,
-                            value=f"{match.contender_1.first_name} {match.contender_1.last_name}",
+                            value=f"{person.first_name} {person.last_name}",
                         ).font = normal
                         ws.cell(
                             row=row,
                             column=2,
-                            value=match.contender_1.club.username,
+                            value=person.club.username,
                         ).font = normal
                         ws.cell(
                             row=row,
                             column=3,
-                            value=get_dorsal(match.contender_1, dorsals),
+                            value=get_dorsal(person, dorsals),
                         ).font = normal
-                    else:
-                        ws.cell(row=row, column=1, value="bye").font = normal
-                    row += 1
+                        row += 1
+                else:
+                    group_matches = group.matches.select_related(
+                        "contender_1__club",
+                        "contender_2__club",
+                    ).order_by("match_number")
 
-                    ws.cell(row=row, column=1, value="vs").font = bold
-                    ws.cell(row=row, column=1).alignment = center
-                    row += 1
+                    for match in group_matches:
+                        if match.contender_1:
+                            ws.cell(
+                                row=row,
+                                column=1,
+                                value=f"{match.contender_1.first_name} {match.contender_1.last_name}",
+                            ).font = normal
+                            ws.cell(
+                                row=row,
+                                column=2,
+                                value=match.contender_1.club.username,
+                            ).font = normal
+                            ws.cell(
+                                row=row,
+                                column=3,
+                                value=get_dorsal(match.contender_1, dorsals),
+                            ).font = normal
+                        else:
+                            ws.cell(row=row, column=1, value="bye").font = normal
+                        row += 1
 
-                    if match.contender_2:
-                        ws.cell(
-                            row=row,
-                            column=1,
-                            value=f"{match.contender_2.first_name} {match.contender_2.last_name}",
-                        ).font = normal
-                        ws.cell(
-                            row=row,
-                            column=2,
-                            value=match.contender_2.club.username,
-                        ).font = normal
-                        ws.cell(
-                            row=row,
-                            column=3,
-                            value=get_dorsal(match.contender_2, dorsals),
-                        ).font = normal
-                    else:
-                        ws.cell(row=row, column=1, value="bye").font = normal
-                    row += 1
+                        ws.cell(row=row, column=1, value="vs").font = bold
+                        ws.cell(row=row, column=1).alignment = center
+                        row += 1
+
+                        if match.contender_2:
+                            ws.cell(
+                                row=row,
+                                column=1,
+                                value=f"{match.contender_2.first_name} {match.contender_2.last_name}",
+                            ).font = normal
+                            ws.cell(
+                                row=row,
+                                column=2,
+                                value=match.contender_2.club.username,
+                            ).font = normal
+                            ws.cell(
+                                row=row,
+                                column=3,
+                                value=get_dorsal(match.contender_2, dorsals),
+                            ).font = normal
+                        else:
+                            ws.cell(row=row, column=1, value="bye").font = normal
+                        row += 1
 
                 row += 1
 
@@ -634,7 +676,11 @@ class BracketViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
 
 
         scoring = ScoringRound.objects.filter(bracket=bracket).first()
-        if not matches and scoring:
+        if (
+            not matches
+            and scoring
+            and not (has_groups and download_type == "listing")
+        ):
             entries = ScoringEntry.objects.filter(scoring_round=scoring).order_by('entry_number')
             for entry in entries:
                 person = entry.person if not discipline.is_team else None
