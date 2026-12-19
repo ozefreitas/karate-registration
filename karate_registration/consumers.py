@@ -3,8 +3,8 @@ from channels.generic.websocket import AsyncWebsocketConsumer
 
 class MatchConsumer(AsyncWebsocketConsumer):
     async def connect(self):
-        self.match_id = self.scope['url_route']['kwargs']['match_id']
-        self.group_name = f'match_{self.match_id}'
+        self.account_id = self.scope['url_route']['kwargs']['account_id']
+        self.group_name = f'account_{self.account_id}'
 
         await self.channel_layer.group_add(self.group_name, self.channel_name)
         await self.accept()

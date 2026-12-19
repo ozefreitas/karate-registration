@@ -38,7 +38,9 @@ class MultipleSerializersMixIn:
 
 
 class PersonsViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
-    queryset=queryset = Person.objects.prefetch_related("member_types").order_by("first_name", "last_name", "id") 
+    queryset = Person.objects.prefetch_related("member_types").order_by(
+        "first_name", "last_name", "id"
+    )
     serializer_class = registration_serializers.PersonsSerializer  
     permission_classes = [PersonPermission]
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter]
@@ -111,8 +113,8 @@ class PersonsViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
         query = self.request.query_params.get("q", "").strip()
         if query:
             qs = apply_search(qs, query)
-    
-        return qs
+
+        return qs.distinct()
 
     def get_serializer_class(self):
         if getattr(self, "swagger_fake_view", False):

@@ -3,7 +3,10 @@ from unittest.mock import Mock
 
 from django.test import SimpleTestCase
 
-from registration.serializers.serializers import get_person_next_prev
+from registration.serializers.serializers import (
+    CompactCategorizedPersonsSerializer,
+    get_person_next_prev,
+)
 
 
 class PersonNavigationSerializerTests(SimpleTestCase):
@@ -45,3 +48,31 @@ class PersonNavigationSerializerTests(SimpleTestCase):
                 self.assertEqual(result, {"prev": None, "next": None})
 
         self.view.get_queryset.assert_not_called()
+
+
+class CompactCategorizedPersonsSerializerTests(SimpleTestCase):
+    def test_draw_details_are_available_only_to_admin_roles(self):
+        admin_roles = ("main_admin", "single_admin", "superuser")
+
+        for role in admin_roles:
+            with self.subTest(role=role):
+                serializer = CompactCategorizedPersonsSerializer(
+                    context={
+                        "request": SimpleNamespace(
+                            user=SimpleNamespace(role=role),
+                        )
+                    }
+                )
+
+                self.assertIn("graduation", serializer.fields)
+                self.assertIn("id_number", serializer.fields)
+
+        club_serializer = CompactCategorizedPersonsSerializer(
+            context={
+                "request": SimpleNamespace(
+                    user=SimpleNamespace(role="subed_club"),
+                )
+            }
+        )
+        self.assertNotIn("graduation", club_serializer.fields)
+        self.assertNotIn("id_number", club_serializer.fields)

@@ -419,6 +419,20 @@
                 "operationId": "bracket_export_bracket_draw_retrieve",
                 "parameters": [
                     {
+                        "in": "query",
+                        "name": "download_type",
+                        "schema": {
+                            "enum": [
+                                "matches",
+                                "listing"
+                            ],
+                            "type": "string",
+                            "default": "matches",
+                            "minLength": 1
+                        },
+                        "description": "Exportar as partidas dos grupos ou a listagem dos membros.\n\n* `matches` - matches\n* `listing` - listing"
+                    },
+                    {
                         "in": "path",
                         "name": "id",
                         "schema": {
@@ -3745,6 +3759,42 @@
         "/events/{id}/export_members_excel/": {
             "get": {
                 "operationId": "events_export_members_excel_retrieve",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A unique value identifying this event.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "events"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Events"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/events/{id}/export_my_members_excel/": {
+            "get": {
+                "operationId": "events_export_my_members_excel_retrieve",
                 "parameters": [
                     {
                         "in": "path",

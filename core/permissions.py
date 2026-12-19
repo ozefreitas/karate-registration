@@ -114,6 +114,16 @@ class IsAdminRoleorHigherForGET(BasePermission):
                                                                             or request.user.role == 'superuser' 
                                                                             or request.user.role == 'single_admin'))
 
+
+class IsSubedClubAccount(BasePermission):
+    """Allows access only to authenticated subscription club accounts."""
+    def has_permission(self, request, view):
+        return bool(
+            request.user
+            and request.user.is_authenticated
+            and request.user.role == "subed_club"
+        )
+
   
 class IsSubedClubForAll(BasePermission):
     """Allows access to a GET request if the user has an admin like role or higher"""

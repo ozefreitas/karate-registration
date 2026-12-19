@@ -91,7 +91,9 @@ class PersonsFilters(filters.FilterSet):
     
     def filter_persons_in_member_type(self, queryset, name, value):
         types = [v.strip() for v in value.split(",") if v.strip()]
-        return queryset.filter(member_types__member_type__in=types)
+        return queryset.filter(
+            member_types__member_type__in=types
+        ).distinct()
 
     def filter_persons_in_user(self, queryset, name, value):
         users = [v.strip() for v in value.split(",") if v.strip()]

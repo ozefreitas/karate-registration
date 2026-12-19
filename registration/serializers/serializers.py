@@ -200,6 +200,8 @@ class CompactCategorizedPersonsSerializer(serializers.ModelSerializer):
             "full_name", 
             "age",
             "weight",
+            "graduation",
+            "id_number",
         ]
     
     def __init__(self, *args, **kwargs):
@@ -209,6 +211,12 @@ class CompactCategorizedPersonsSerializer(serializers.ModelSerializer):
 
         if drop == "true":
             self.fields.pop("id", None)
+
+        request = self.context.get("request")
+        role = getattr(getattr(request, "user", None), "role", None)
+        if role not in {"main_admin", "single_admin", "superuser"}:
+            self.fields.pop("graduation", None)
+            self.fields.pop("id_number", None)
 
     def get_club(self, obj):
         return obj.club.username

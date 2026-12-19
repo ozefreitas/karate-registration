@@ -29,7 +29,7 @@ class EventsSerializer(serializers.ModelSerializer):
             return []
         if user.role == 'free_club' or user.role == 'subed_club':
             qs = obj.individuals.filter(club=user)
-        elif user.role == 'main_admin' or user.role == 'superuser':
+        elif user.role in ['main_admin', 'single_admin', 'superuser']:
             qs = obj.individuals.all()
         else:
             return []

@@ -13,7 +13,7 @@ from .filters import DisciplinesFilters, EventsFilters
 from clubs.models import ClubRatingAudit
 from .models import Event, Discipline, Announcement, DisciplineMember, DisciplineTeam, EventDorsal
 from registration.models import Person, Team
-from core.permissions import IsAuthenticatedOrReadOnly, EventIndividualsPermission, EventPermission, IsAdminRoleorHigherForGET, IsAdminRoleorHigher
+from core.permissions import IsAuthenticatedOrReadOnly, EventIndividualsPermission, EventPermission, IsAdminRoleorHigherForGET, IsAdminRoleorHigher, IsSubedClubAccount
 from core.models import Category, Notification
 from core.serializers.categories import CategoryStatsSerializer
 from events import serializers
@@ -230,17 +230,17 @@ class EventViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
     #     }
     # )
     @action(detail=True, methods=["get"], url_path="export_members_excel", permission_classes=[IsAdminRoleorHigherForGET])
-    def export_members_excel(self, request, pk=None):
+    def export_members_excel(self, request, pk=None, club=None):
         event = self.get_object()
         season = event.season.split("/")[0]
         disciplines = event.disciplines.all()
         age_method = config('AGE_CALC_REF')
 
         # Preload all dorsals for this event
-        dorsals = {
-            ed.person_id: ed.dorsal
-            for ed in EventDorsal.objects.filter(event=event)
-        }
+        event_dorsals = EventDorsal.objects.filter(event=event)
+        if club is not None:
+            event_dorsals = event_dorsals.filter(person__club=club)
+        dorsals = {ed.person_id: ed.dorsal for ed in event_dorsals}
 
         wb = openpyxl.Workbook()
         ws = wb.active
@@ -254,7 +254,7 @@ class EventViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
         if event.has_categories:
             headers.append("Escalão")
 
-        if event.encounter_type == "comp":
+        if event.encounter_type == "comp" and club is not None:
             headers.append("Dorsal")
 
         ws.append(headers)
@@ -263,7 +263,10 @@ class EventViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
         all_persons_set = {}
 
         if list(disciplines) == []:
-            for member in event.individuals.select_related("club").all():
+            event_members = event.individuals.select_related("club")
+            if club is not None:
+                event_members = event_members.filter(club=club)
+            for member in event_members.all():
                 event_age = get_comp_age(member.birth_date) if age_method == "true" else calc_age(age_method, member.birth_date, season)
                 row = [
                     getattr(member.club, "username", ""),
@@ -286,6 +289,8 @@ class EventViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
                     discipline=discipline,
                     is_merge_source=False,
                 ).select_related("person", "person__club", "category")
+                if club is not None:
+                    members_qs = members_qs.filter(person__club=club)
 
                 for dm in members_qs:
                     member = dm.person
@@ -309,7 +314,10 @@ class EventViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
                         all_members.append((discipline, member, event_age, dm.category))
 
                 # also sweep team athletes so they end up in the "All Members" sheet
-                for team in discipline.teams.select_related("club").all():
+                teams = discipline.teams.select_related("club")
+                if club is not None:
+                    teams = teams.filter(club=club)
+                for team in teams.all():
                     for athlete in (
                         team.athlete1,
                         team.athlete2,
@@ -330,7 +338,7 @@ class EventViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
 
             for discipline, member, event_age, category in all_members_sorted:
                 dorsal = dorsals.get(member.id)
-                category_str = getattr(category, "name", None)
+                category_str = getattr(category, "name", "") or ""
                 if getattr(category, "min_weight", None) is not None:
                     category_str += " + " + str(getattr(category, "min_weight"))
                 elif getattr(category, "max_weight", None) is not None:
@@ -373,13 +381,16 @@ class EventViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
                 return full_name, str(dorsal).zfill(3) if dorsal else ""
 
             for discipline in disciplines:
-                for team in discipline.teams.select_related("club").all():
+                teams = discipline.teams.select_related("club")
+                if club is not None:
+                    teams = teams.filter(club=club)
+                for team in teams.all():
                     p1_name, p1_dorsal = get_person_info(team.athlete1)
                     p2_name, p2_dorsal = get_person_info(team.athlete2)
                     p3_name, p3_dorsal = get_person_info(team.athlete3)
                     p4_name, p4_dorsal = get_person_info(team.athlete4)
 
-                    club = next(
+                    team_club = next(
                         (
                             getattr(p.club, "username", "")
                             for p in [team.athlete1, team.athlete2, team.athlete3, team.athlete4]
@@ -392,7 +403,7 @@ class EventViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
 
                     ws_teams.append([
                         getattr(team, "name", ""),
-                        club,
+                        team_club,
                         discipline.name,
                         getattr(team_category, "name", ""),
                         getattr(team, "gender", ""),
@@ -436,6 +447,15 @@ class EventViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
         wb.save(response)
 
         return response
+
+    @action(
+        detail=True,
+        methods=["get"],
+        url_path="export_my_members_excel",
+        permission_classes=[IsSubedClubAccount, EventPermission],
+    )
+    def export_my_members_excel(self, request, pk=None):
+        return self.export_members_excel(request, pk, club=request.user)
 
     @extend_schema(
         summary="Category registration statistics for an event",
