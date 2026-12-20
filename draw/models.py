@@ -45,6 +45,23 @@ class BracketAbsence(models.Model):
         unique_together = [('bracket', 'person'), ('bracket', 'team')]
     
 
+class BracketExcludedPerson(models.Model):
+    bracket = models.ForeignKey(
+        Bracket,
+        on_delete=models.CASCADE,
+        related_name="excluded_persons",
+    )
+    person = models.ForeignKey(Person, on_delete=models.CASCADE)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["bracket", "person"],
+                name="unique_bracket_excluded_person",
+            )
+        ]
+
+
 class Match(models.Model):
     bracket = models.ForeignKey(Bracket, on_delete=models.CASCADE, related_name="matches")
     # Individuals

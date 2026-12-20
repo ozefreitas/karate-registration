@@ -200,6 +200,8 @@ def populate_group_bracket(bracket, registrations: list, sizes: list[int], split
 
     schedules = []
     for number, members in enumerate(groups, start=1):
+        # Randomize listed positions after club-balancing allocation.
+        random.shuffle(members)
         group = BracketGroup.objects.create(bracket=bracket, number=number)
         persons = [reg.person for reg in members]
         BracketGroupMember.objects.bulk_create([

@@ -1,5 +1,6 @@
 from .models import (
     Bracket,
+    BracketExcludedPerson,
     BracketGroupMember,
     Match,
     ScoringEntry,
@@ -106,13 +107,44 @@ class BracketViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
     @action(detail=True, methods=["get"], url_path="persons")
     def persons(self, request, pk=None):
         bracket = self.get_object()
-        
-        persons = Person.objects.filter(
-            disciplinemember__category=bracket.category,
-            disciplinemember__discipline=bracket.discipline,
-            disciplinemember__is_merge_source=bracket.is_merge_archived,
+
+        person_ids = set(
+            BracketGroupMember.objects.filter(
+                group__bracket=bracket
+            ).values_list("person_id", flat=True)
+        )
+        matches = Match.objects.filter(bracket=bracket)
+        person_ids.update(
+            matches.exclude(contender_1__isnull=True).values_list(
+                "contender_1_id", flat=True
+            )
+        )
+        person_ids.update(
+            matches.exclude(contender_2__isnull=True).values_list(
+                "contender_2_id", flat=True
+            )
+        )
+        person_ids.update(
+            ScoringEntry.objects.filter(
+                scoring_round__bracket=bracket,
+                person__isnull=False,
+            ).values_list("person_id", flat=True)
         )
 
+        persons = Person.objects.filter(pk__in=person_ids)
+
+        serializer = CompactPersonSerializer(persons, many=True)
+        return Response(serializer.data)
+
+    @extend_schema(responses=CompactPersonSerializer(many=True))
+    @action(detail=True, methods=["get"], url_path="excluded-persons")
+    def excluded_persons(self, request, pk=None):
+        bracket = self.get_object()
+        persons = Person.objects.filter(
+            pk__in=BracketExcludedPerson.objects.filter(
+                bracket=bracket
+            ).values_list("person_id", flat=True)
+        )
         serializer = CompactPersonSerializer(persons, many=True)
         return Response(serializer.data)
     
@@ -179,6 +211,22 @@ class BracketViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
                     )
                 removed_ids = set(serializer.validated_data.get("removed_ids", []))
                 added_ids = set(serializer.validated_data.get("added_ids", []))
+                existing_excluded_ids = {
+                    str(person_id)
+                    for person_id in BracketExcludedPerson.objects.filter(
+                        bracket=bracket
+                    ).values_list("person_id", flat=True)
+                }
+                current_bracket_person_ids = {
+                    str(person_id)
+                    for person_id in BracketGroupMember.objects.filter(
+                        group__bracket=bracket
+                    ).values_list("person_id", flat=True)
+                }
+                removed_ids &= current_bracket_person_ids
+                excluded_for_generation = (
+                    existing_excluded_ids - added_ids
+                ) | removed_ids
 
                 registrations = list(
                     DisciplineMember.objects.filter(
@@ -191,7 +239,8 @@ class BracketViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
                 registrations = [
                     registration
                     for registration in registrations
-                    if str(registration.person_id) not in removed_ids
+                    if str(registration.person_id)
+                    not in excluded_for_generation
                 ]
                 included_person_ids = {
                     str(registration.person_id) for registration in registrations
@@ -208,7 +257,7 @@ class BracketViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
                     for registration in additional_registrations:
                         person_id = str(registration.person_id)
                         if (
-                            person_id not in removed_ids
+                            person_id not in excluded_for_generation
                             and person_id not in included_person_ids
                         ):
                             registrations.append(registration)
@@ -256,6 +305,21 @@ class BracketViewSet(MultipleSerializersMixIn, viewsets.ModelViewSet):
                     registrations,
                     group_sizes,
                     split_clubs,
+                )
+                excluded_person_ids = (
+                    existing_excluded_ids | removed_ids
+                ) - included_person_ids
+                valid_excluded_person_ids = Person.objects.filter(
+                    pk__in=excluded_person_ids
+                ).values_list("pk", flat=True)
+                BracketExcludedPerson.objects.bulk_create(
+                    [
+                        BracketExcludedPerson(
+                            bracket=new_bracket,
+                            person_id=person_id,
+                        )
+                        for person_id in valid_excluded_person_ids
+                    ]
                 )
 
             return Response(
